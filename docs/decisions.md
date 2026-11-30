@@ -7,7 +7,7 @@ The register of decisions. Settled choices get a `DEC-nn` row; open ones keep th
 | ID | Decision | Choice | Why | Date |
 |---|---|---|---|---|
 | DEC-01 | Channels | The Claude Code plugin and this server are peer channels for one kit core (`skills/`, `bin/jsdd`, `templates/`, `starters/`, file formats), which lives in the kit repo. | One product, delivered to different clients without forking it. (docs/legacy/brief.md D1) | 2026-11-27 |
-| DEC-02 | Where the server lives | Its own repo, `JoDi-SDD/jsdd-mcp`. | Server-only releases never reach plugin users; follows the `sdd-runtime` pattern. Reopens if the server needs kit internals beyond `bin/jsdd --json` and `skills/`. (docs/legacy/brief.md D2) | 2026-11-27 |
+| DEC-02 | Where the server lives | Its own repo, `JoDi-SDD/jsdd-mcp`. | Server-only releases never reach plugin users; follows the `jsdd-runtime` pattern. Reopens if the server needs kit internals beyond `bin/jsdd --json` and `skills/`. (docs/legacy/brief.md D2) | 2026-11-27 |
 | DEC-03 | Versioning | Own version and release; bundles a pinned kit release and checks its version at startup. Moving to a new kit release is a pin bump. | Kit and server release independently. (docs/legacy/brief.md D3) | 2026-11-27 |
 | DEC-04 | Registration | The plugin never registers the server; installing it stays optional. | Plugin users never need the server's runtime. (docs/legacy/brief.md D4) | 2026-11-27 |
 | DEC-05 | Boundary rules | Core never names a channel; channels never name each other; rules have one implementation in `bin/jsdd`; the server uses only `bin/jsdd --json` and the shipped `skills/`. | Keeps one source of rules. Recorded as P1, P2, P4 in the constitution. (docs/legacy/brief.md D5) | 2026-11-27 |
@@ -25,7 +25,7 @@ The register of decisions. Settled choices get a `DEC-nn` row; open ones keep th
 | ID | Decision | Options | Current leaning | Source |
 |---|---|---|---|---|
 | ND-02 | Which clients v1 is tested against | Clients that support Skills; any client with tools only | Decide from the client support matrix; if few support Skills, lead with tools. | docs/legacy/brief.md Q5 |
-| ND-04 | How the supported kit range is declared and checked | Same convention as `sdd-runtime`'s pin; a range in package metadata | Share the `sdd-runtime` convention. | docs/legacy/brief.md Q7 |
+| ND-04 | How the supported kit range is declared and checked | Same convention as `jsdd-runtime`'s pin; a range in package metadata | Share the `jsdd-runtime` convention. | docs/legacy/brief.md Q7 |
 | ND-05 | Where server releases are announced | Own Announce step to org Announcements; none until 1.0 | Own step, titled "JoDi-SDD MCP server vX.Y.Z". | docs/legacy/brief.md Q8 |
 
 ## Assumed
