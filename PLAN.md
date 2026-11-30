@@ -26,22 +26,20 @@ Each is a spike spec run with `/jsdd:spike`; their goal questions are in `BACKLO
 
 Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than a few days.
 
-- [ ] Kit release 1, machine output (DEC-09), made in `JoDi-SDD/JoDi-SDD` and pinned here:
-  - A version stamped into bin/jsdd, plus `jsdd version --json`.
-  - JSON for coverage, claim, release, claims and done.
-  - Additive status/next fields, including `action`.
-  - Exclusive spec and task claims.
-  - `jsdd template <name>`.
-  - The Release workflow attaches a bundle tarball (`skills/`, `bin/jsdd`, `templates/`, `starters/`) so dependents can pin its sha256 (DEC-13).
-  - Check that the README's requirements match what bin/jsdd needs (bash 3.2 + awk per its header, or also jq and python3).
-  - Checks to include: a race test between a spec claim and a task claim, local and remote; and a bundle-only test (`skills/`, `bin/jsdd`, `templates/`, `starters/` copied alone report the version and run `new`).
-  - Start from an up-to-date main in the local kit clone.
-- [ ] Kit release 2, client-neutral skills (DEC-09):
-  - Agent prompts move into the core as `skills/<name>/references/`.
-  - `argument-hint` moves under `metadata`.
-  - Client-specific text is reworded.
-  - Checks to include: `skills-ref validate` passes on every skill; `argument-hint` under `metadata` still gives hints in the plugin.
-  - Needed before Phase 1's skills item, not before Phase 0 exits.
+- [ ] Kit machine output: the kit requests below are delivered in a kit release, and that release is pinned here (DEC-09). How the kit groups and releases them is the kit's call.
+  - [#42](https://github.com/JoDi-SDD/JoDi-SDD/issues/42) Report the kit version from a bundle: `jsdd version --json`
+  - [#43](https://github.com/JoDi-SDD/JoDi-SDD/issues/43) Attach a bundle tarball to each release (DEC-13)
+  - [#44](https://github.com/JoDi-SDD/JoDi-SDD/issues/44) `jsdd coverage --json`
+  - [#45](https://github.com/JoDi-SDD/JoDi-SDD/issues/45) JSON for `claim`, `release` and `claims`
+  - [#46](https://github.com/JoDi-SDD/JoDi-SDD/issues/46) `jsdd done --json` with a capped output tail
+  - [#47](https://github.com/JoDi-SDD/JoDi-SDD/issues/47) More fields in `status --json` and `next --json`
+  - [#48](https://github.com/JoDi-SDD/JoDi-SDD/issues/48) Make spec claims and task claims mutually exclusive
+  - [#49](https://github.com/JoDi-SDD/JoDi-SDD/issues/49) `jsdd template <name>`
+  - [#50](https://github.com/JoDi-SDD/JoDi-SDD/issues/50) State what `bin/jsdd` needs at runtime
+- [ ] Kit client-neutral skills: the kit requests below are delivered and pinned here (DEC-09). Needed before Phase 1's skills item, not before Phase 0 exits.
+  - [#51](https://github.com/JoDi-SDD/JoDi-SDD/issues/51) Ship helper-agent prompts inside `skills/`
+  - [#52](https://github.com/JoDi-SDD/JoDi-SDD/issues/52) Make every skill pass the Agent Skills validator
+  - [#53](https://github.com/JoDi-SDD/JoDi-SDD/issues/53) Client-neutral wording in skill text
 - [ ] Repository layout, build, test command, and CI (TypeScript, DEC-12; npm package with the pinned kit, DEC-13). · NFR-PORT-01
   - Windows with Git Bash: a Windows CI job here, required before 1.0 (specs/002-language-and-sdk Q10).
   - Checks to include: `npm pack` with the bundled kit, installed, still runs `bash <bundle>/bin/jsdd version --json`; a minimal `loadSkills` server on the bundled `skills/` passes MCP Inspector's skill verifier.
@@ -49,7 +47,7 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
 ### Exit criteria
 
 - All three spikes are closed.
-- Kit release 1 (DEC-09) is published and pinned here.
+- The kit machine output requests (#42–#50) are delivered, and a release with them is pinned here.
 - An empty server builds, passes its test command in CI, and starts against the pinned kit.
 
 ## Phase 1: MVP
@@ -57,6 +55,6 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
 Milestone 1: prove the enforcement idea. Tested with MCP Inspector and from at least one client.
 
 - [ ] Server skeleton, bundled kit, and startup version check. · FR-KIT
-- [ ] Skills served from the bundled kit (needs kit release 2). · FR-SKL, NFR-SEC-01
+- [ ] Skills served from the bundled kit (needs kit requests #51–#53). · FR-SKL, NFR-SEC-01
 - [ ] Status and coverage tools. · FR-STAT
 - [ ] Atomic claims and enforced ticking. · FR-WORK-01, FR-WORK-02, FR-WORK-03, NFR-STATE-01
