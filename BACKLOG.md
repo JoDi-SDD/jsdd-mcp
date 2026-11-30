@@ -9,7 +9,7 @@ One line per open decision: its `ND-nn`, a one-line summary, and a suggested def
 - [x] **ND-01 Language and runtime.** Suggested: Python, unless the TypeScript SDK supports Skills and Tasks clearly better. Settled as DEC-12 (TypeScript) by [002 Language and SDK](specs/002-language-and-sdk/spec.md).
 - [ ] **ND-02 Which clients v1 is tested against.** Suggested: the clients that support Skills plus one tools-only client. Settled by the Client support spike.
 - [x] **ND-03 How the server ships and bundles the kit.** Suggested: PyPI with `uvx jsdd-mcp`, the build fetching the pinned kit tag. Settled as DEC-13 (npm, `npx jsdd-mcp`, pinned kit tarball sha256) by [002 Language and SDK](specs/002-language-and-sdk/spec.md).
-- [ ] **ND-04 How the supported kit range is declared.** Suggested: the `sdd-runtime` convention (one pinned version, checked against `bin/jsdd --json`). Settle in the foundations spec; it can build on `jsdd version --json` from kit release 1 (DEC-09) and the DEC-13 pin (kit version plus tarball sha256).
+- [ ] **ND-04 How the supported kit range is declared.** Suggested: the `jsdd-runtime` convention (one pinned version, checked against `bin/jsdd --json`). Settle in the foundations spec; it can build on `jsdd version --json` from kit release 1 (DEC-09) and the DEC-13 pin (kit version plus tarball sha256).
 - [ ] **ND-05 Where server releases are announced.** Suggested: its own Announce step posting "JoDi-SDD MCP server vX.Y.Z" to org Announcements. Settle before the first release.
 - [x] **ND-06 Claim store.** Suggested: whatever `bin/jsdd` uses today. Settled as DEC-08 by [001 Kit surface](specs/001-kit-surface/spec.md).
 

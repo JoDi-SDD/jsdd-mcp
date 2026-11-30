@@ -53,7 +53,7 @@ Add an MCP server as a **second distribution channel** for JoDi-SDD that:
   `.claude-plugin/`).
 - **D2 Own repo** (answers Q2). The server lives in `JoDi-SDD/jsdd-mcp`, not in the kit
   repo, so server-only releases never reach plugin users. It follows the pattern
-  `sdd-runtime` already uses: pin a kit release and talk to it only through
+  `jsdd-runtime` already uses: pin a kit release and talk to it only through
   `bin/jsdd --json`.
 - **D3 Own version, pinned kit** (answers Q3). The server has its own version and
   release. It bundles the pinned kit release's `skills/` and `bin/jsdd` in its package,
@@ -84,7 +84,7 @@ Before specifying anything, read the code and confirm or correct each of these:
 - [ ] A2: How a task's "check" is defined and run, and what "check passed" means in code
 - [ ] A3: Whether `skills/*/SKILL.md` already follow the Agent Skills format (frontmatter `name` matching the folder name, plus `description`)
 - [ ] A4: Which `skills/` content references Claude Code-only features (slash commands, hooks, subagents) and would need rewording to be client-neutral
-- [x] A5: Whether the private `sdd-runtime` repo overlaps with this work (shared core, or a place to put it). **Answered:** no overlap. The runtime has no shared core library; it pins a kit version in its image (`JSDD_VERSION`) and drives it only through `bin/jsdd --json`. It's the model for D2 and D3, and the version check at startup could be a convention both share.
+- [x] A5: Whether the private `jsdd-runtime` repo overlaps with this work (shared core, or a place to put it). **Answered:** no overlap. The runtime has no shared core library; it pins a kit version in its image (`JSDD_VERSION`) and drives it only through `bin/jsdd --json`. It's the model for D2 and D3, and the version check at startup could be a convention both share.
 - [ ] A6: How `jsdd coverage` computes its numbers, so `get_coverage` can reuse the logic and not reimplement it
 
 Record the findings in `decisions.md`.
@@ -213,7 +213,7 @@ Elicitation, Tasks, and the remaining tools come in later slices.
 - ~~Q4: Should the plugin register the server automatically?~~ Answered by D4: no.
 - Q5: Client support for the Skills extension is still early. Which clients is v1 actually targeting? *If few clients support Skills, milestone 1 should lead with the enforcing tools, not skill serving.*
 - Q6: How does the server ship: PyPI (`uvx jsdd-mcp`), npm, or run straight from a git tag? And how does its build fetch and bundle the pinned kit release?
-- Q7: How is the supported kit range declared and checked (NFR-5)? Could it be the same convention `sdd-runtime` uses for its pin?
+- Q7: How is the supported kit range declared and checked (NFR-5)? Could it be the same convention `jsdd-runtime` uses for its pin?
 - Q8: Where do server releases get announced: its own Announce step, titled "JoDi-SDD MCP server vX.Y.Z", posting to the same org Announcements?
 
 ## 11. References

@@ -52,7 +52,7 @@ Settles **ND-01** (language and runtime) and **ND-03** (how the server ships and
 - Known: the bundle is `skills/`, `bin/jsdd`, `templates/`, and `starters/` from a pinned kit release tag on GitHub (DEC-11, FR-KIT-01). Startup reads the version from `jsdd version --json` (DEC-09, FR-KIT-02). It must run on macOS, Linux, and Windows with Git Bash (NFR-PORT-01).
 - Known: `bin/jsdd` is a bash script (shebang `#!/usr/bin/env bash`, "Plain bash 3.2 + awk"). The kit README lists `bash`, `awk`, `jq`, and `python3` as requirements; the legacy brief says "bash/jq/python3". So users need bash whatever language the server is written in. (The shebang comment and the README disagree on jq/python3; worth checking in the kit.)
 - Known: kit releases are a git tag plus a GitHub release with notes only. No archive is attached (kit .github/workflows/release.yml runs `gh release create` with notes only), so GitHub publishes no digest to check against.
-- Suggested: PyPI with `uvx jsdd-mcp`, the build fetching the pinned kit tag (BACKLOG.md ND-03). The supported range would follow the sdd-runtime convention of one pinned version (BACKLOG.md ND-04, settled later in the foundations spec).
+- Suggested: PyPI with `uvx jsdd-mcp`, the build fetching the pinned kit tag (BACKLOG.md ND-03). The supported range would follow the jsdd-runtime convention of one pinned version (BACKLOG.md ND-04, settled later in the foundations spec).
 - Unknown: whether the org can publish to PyPI or npm under the name `jsdd-mcp`, how the fetched kit is verified, and whether a `.mcpb` bundle is wanted.
 
 ### Researched
