@@ -5,3 +5,6 @@
 - Repository set up with the design brief in `docs/brief.md`.
 - Set up for spec-driven development: intent, constitution, requirements, decisions, backlog, and plan, filled from the brief (now in `docs/legacy/brief.md`).
 - Spike 001 Kit surface closed: claim store settled (DEC-08), the DEC-06 kit changes split into two kit releases (DEC-09), server session rules (DEC-10) and bundle contents (DEC-11) decided; FR-KIT-01 and PLAN.md updated to match.
+- Spike 002 Language and SDK: TypeScript with the official MCP SDK v2 (DEC-12); shipped on npm as `jsdd-mcp` with the pinned kit verified by a release tarball sha256 (DEC-13). PLAN.md and BACKLOG.md updated to match.
+- Spike 002 Language and SDK closed: follow-ups placed on PLAN.md and BACKLOG.md; CLAUDE.md names the chosen stack.
+- Kit requests: CLAUDE.md boundary rule 3 now says to open one Kit request issue per need in the kit repository and link it from the plan.
