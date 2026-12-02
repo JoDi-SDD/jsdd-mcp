@@ -8,4 +8,5 @@
 - Spike 002 Language and SDK: TypeScript with the official MCP SDK v2 (DEC-12); shipped on npm as `jsdd-mcp` with the pinned kit verified by a release tarball sha256 (DEC-13). PLAN.md and BACKLOG.md updated to match.
 - Spike 002 Language and SDK closed: follow-ups placed on PLAN.md and BACKLOG.md; CLAUDE.md names the chosen stack.
 - Kit requests: CLAUDE.md boundary rule 3 now says to open one Kit request issue per need in the kit repository and link it from the plan.
+- Kit needs filed as kit requests JoDi-SDD/JoDi-SDD#42–#53. PLAN.md links them instead of describing kit releases, and DEC-09 is reworded so release grouping is the kit's call.
 - Docs describe the pinned-kit convention directly instead of pointing at another product.
