@@ -31,7 +31,7 @@
   - files: `fixtures/elicit-server.ts`, `fixtures/no-elicit-server.ts`, `scripts/check-legacy-elicitation.mjs`
   - check: `npm run check:elicitation`
 
-- [ ] **T7** Prove both scripts fail when they should, and run them in CI → AC-7, AC-8
+- [x] **T7** Prove both scripts fail when they should, and run them in CI → AC-7, AC-8
   - files: `test/inspector.check.ts`, `.github/workflows/ci.yml`, `README.md`, `CHANGELOG.md`
   - `inspector.check.ts`: the gate against `node -e ""` exits non-zero; the elicitation check against `fixtures/no-elicit-server.ts` exits non-zero and names step 3.
   - CI: a new `inspector` job (ubuntu-latest, macos-latest, windows-latest; Node 26) runs `npm ci`, `npm run build`, `npm run gate:inspector`, `npm run check:elicitation`, `npm run test:inspector`. `ci-ok` needs it.
