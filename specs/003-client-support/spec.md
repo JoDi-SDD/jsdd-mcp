@@ -118,7 +118,7 @@ Sources:
 - Copilot cloud agent: MCP tools only (no prompts or resources), accepts stdio servers, no documented elicitation, off by default for Business/Enterprise. Treat as tools-only.
 - Other Copilot surfaces: Visual Studio documents stdio, tools, prompts, resources, sampling (no elicitation or Skills); JetBrains Copilot has elicitation since 1.5.57, MCP-served Skills not mentioned; Xcode and Eclipse: MCP GA, no elicitation or Skills documented.
 - Codex CLI 0.177.3 (2026-12-11): stdio servers in `~/.codex/config.toml`; form elicitation works (PRs #17043, #41447; `approval_policy.granular.mcp_elicitations`); URL mode not found; in `codex exec` elicitation is undocumented and likely auto-rejected under `approval_policy = never` (inference). **No MCP Skills** (ext-skills: planned, import rolled back November 2026). Resources likely, prompts unconfirmed, no Tasks. Verdict: manual client for tools plus form elicitation; headless client for tools only (status, claim, tick, refusal path).
-- Claude Code Skills need a paid Claude plan; the owner holds none, which affects Q2.
+- Claude Code Skills need a paid Claude plan. (Correction 2026-12-12: the owner does hold a Claude plan; see Log, answer to Q14.)
 
 ## Questions for you
 
@@ -135,10 +135,10 @@ Sources:
 - [ ] **Q9** Should Task mode for FR-LONG stay in v1, given that only Claude Code and Inspector drive Tasks? (G1) *Why:* server-side 2026-07-28 Tasks in the TS SDK are incomplete (DEC-12), and no counted client supports them. *Options:* keep as Should, with a synchronous fallback / defer Task mode until after v1 / drop. *Suggested:* synchronous verification in v1, Task mode deferred.
 - [x] **Q10** Which clients can you test with your existing accounts and plans? (G1) *Why:* Copilot, Grok Build, Codex and Claude Skills need paid plans, some need org settings. *Options:* list what you pay for / willing to add one / free clients only (Inspector, Goose, Zed, Gemini/Antigravity). *Suggested:* pick from plans you already hold.
 - [ ] **Q11** Do the manual real-client checks need Windows before 1.0, or is Inspector CI on Windows enough? (G1) *Why:* specs/002 Q10 requires Windows with Git Bash before 1.0. *Options:* Inspector CI on Windows only / one manual Windows client pass before 1.0 / every release. *Suggested:* Inspector CI on all three OSes plus one manual Windows client pass before 1.0.
-- [ ] **Q12** How should success criterion 2 (full flow in two or more clients other than Claude Code) be met, given VS Code Copilot is the only one with MCP Skills, and only experimentally? (G1) *Options:* count Claude Code (needs a Claude plan) / add a scriptable Skills client (fast-agent, mcpc, MCPJam) as the second / relax it to one Skills client (VS Code Copilot) plus Codex as a tools-and-elicitation client / defer until more clients ship Skills. *Suggested:* relax it: VS Code Copilot for the full flow plus Codex for tools and elicitation.
-- [ ] **Q13** How do you verify the Copilot path without a paid plan? (G1) *Options:* Copilot Free for the manual checklist / one-time Pro trial around release / 30-day Enterprise Cloud trial to also exercise admin policy / rely on enterprise users' reports. *Suggested:* Copilot Free for routine checks; one Enterprise Cloud trial before 1.0 only if the admin steps must be proven, otherwise document them as untested.
-- [ ] **Q14** Does Q2 (Claude Code as a counted test client) stand, given you hold no Claude plan? (G1) *Options:* get a plan / downgrade to an optional check by contributors / drop it. *Suggested:* downgrade to an optional check.
-- [ ] **Q15** Should the project help enterprise admins enable the server? (G1) *Options:* publish to the MCP Registry with a stable server ID and document an exact allowlist entry with a pinned version / document only the policy toggles / nothing. *Suggested:* registry entry plus a documented allowlist snippet.
+- [x] **Q12** How should success criterion 2 (full flow in two or more clients other than Claude Code) be met, given VS Code Copilot is the only one with MCP Skills, and only experimentally? (G1) *Options:* count Claude Code (needs a Claude plan) / add a scriptable Skills client (fast-agent, mcpc, MCPJam) as the second / relax it to one Skills client (VS Code Copilot) plus Codex as a tools-and-elicitation client / defer until more clients ship Skills. *Suggested:* relax it: VS Code Copilot for the full flow plus Codex for tools and elicitation.
+- [x] **Q13** How do you verify the Copilot path without a paid plan? (G1) *Options:* Copilot Free for the manual checklist / one-time Pro trial around release / 30-day Enterprise Cloud trial to also exercise admin policy / rely on enterprise users' reports. *Suggested:* Copilot Free for routine checks; one Enterprise Cloud trial before 1.0 only if the admin steps must be proven, otherwise document them as untested.
+- [x] **Q14** Does Q2 (Claude Code as a counted test client) stand, given you hold no Claude plan? (G1) *Options:* get a plan / downgrade to an optional check by contributors / drop it. *Suggested:* downgrade to an optional check.
+- [x] **Q15** Should the project help enterprise admins enable the server? (G1) *Options:* publish to the MCP Registry with a stable server ID and document an exact allowlist entry with a pinned version / document only the policy toggles / nothing. *Suggested:* registry entry plus a documented allowlist snippet.
 
 ## Log
 
@@ -150,6 +150,10 @@ Sources:
 - 2026-12-12 · answer to Q4 · When the client can't elicit, approval steps (FR-SPEC-02 approval, FR-WORK-05 takeover) refuse with a clear message that a person is needed; no confirm-token tool, no skipping.
 - 2026-12-12 · answer to Q1, Q10 · The owner has only Codex (no Copilot or other paid client plan). The owner wants Copilot integration to work for enterprises, "as most use them".
 - 2026-12-12 · research · Copilot and Codex follow-up (Briefing, "Copilot for enterprises, and Codex"). Copilot Free covers agent mode and MCP; MCP-served Skills in VS Code are experimental and off by default (doc conflict resolved). Enterprise admins must turn on "MCP servers in Copilot" (off by default) and allowlist the exact launch command. Codex supports tools and form elicitation, not MCP Skills. Claude Code Skills need a Claude plan the owner doesn't hold. Q12–Q15 added.
+- 2026-12-12 · answer to Q14 · "dude, we are in claude, how do I not have a paid plan???" The owner has a Claude plan; the research inference that they held none was wrong, and Q2 (Claude Code as a counted test client) stands. The Q1/Q10 answer "only Codex" means Codex is the only client plan besides Claude.
+- 2026-12-12 · answer to Q12 · Relax success criterion 2: VS Code Copilot for the full flow with skills, plus Codex for tools and form elicitation.
+- 2026-12-12 · answer to Q13 · Copilot Free for routine checks; one 30-day Enterprise Cloud trial before 1.0 only if the admin steps must be proven, otherwise documented as untested.
+- 2026-12-12 · answer to Q15 · Publish to the MCP Registry under a stable server ID and document an exact allowlist entry with a pinned version.
 
 ## Findings
 
@@ -164,11 +168,15 @@ Sources:
 - **decision** Claude Code is a counted v1 test client (Q2). Open: whether it counts toward success criterion 2, which today names only clients other than Claude Code (docs/intent.md).
 - **decision** Tools-only clients get the enforcement tools (status, claim, tick); the full flow needs Skills (Q3).
 - **decision** Target client for enterprises: GitHub Copilot (VS Code), because most enterprises use it (Q1).
-- **fact** The owner's own client is Codex CLI; no Copilot plan held today (Q10).
+- **fact** The owner holds a Claude plan (Claude Code) and Codex; no Copilot plan today (Q10, Q14).
 - **fact** Copilot Free is enough to test the Copilot path in VS Code; MCP Skills there are experimental and off by default (Briefing, Copilot follow-up).
 - **fact** Enterprise use needs an admin to turn on "MCP servers in Copilot" (off by default) and, if an allowlist is used, list the exact launch command (Briefing).
 - **fact** Codex supports tools and form elicitation but not MCP Skills, so it can't run the full flow (Briefing).
-- **fact** Success criterion 2 can't be met as written today: VS Code Copilot is the only client other than Claude Code with MCP Skills (Q12 open).
+- **fact** Success criterion 2 can't be met as written today: VS Code Copilot is the only client other than Claude Code with MCP Skills.
+- **decision** Success criterion 2 is relaxed: VS Code Copilot runs the full flow with skills, and Codex covers tools plus form elicitation (Q12). docs/intent.md needs this change.
+- **decision** Q2 stands: Claude Code is a counted test client; the owner has a Claude plan (Q14).
+- **decision** The Copilot path is verified on Copilot Free for routine checks; one 30-day GitHub Enterprise Cloud trial before 1.0 only if the admin steps must be proven, otherwise they are documented as untested (Q13).
+- **decision** Help enterprise admins: publish to the MCP Registry under a stable server ID, and document an exact allowlist entry with a pinned version (Q15).
 - **decision** Without Elicitation, approval steps refuse with a message that a person is needed (Q4).
 
 ## Recommendation and decisions
@@ -207,3 +215,4 @@ Things to try (from research; run now or leave for the foundations work):
 - 2026-12-12 Q2–Q4 answered.
 - 2026-12-12 Q1, Q10 answered.
 - 2026-12-12 Copilot and Codex research added; VS Code Skills cell corrected; Q12–Q15 added.
+- 2026-12-12 Q12–Q15 answered; corrected the Claude plan assumption.
