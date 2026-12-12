@@ -50,7 +50,7 @@
   - files: `scripts/check-kit-version-source.mjs`, `test/check-kit-version-source.test.ts`
   - check: `npm run test:file -- test/check-kit-version-source.test.ts`
 
-- [ ] **T11** Remove the unused `serverName` export → AC-4 (A1/G4)
+- [x] **T11** Remove the unused `serverName` export → AC-4 (A1/G4)
   - files: `src/server.ts`
   - check: `npm run test:file -- test/server.test.ts`
   - notes: regression guard only; nothing used the export.
