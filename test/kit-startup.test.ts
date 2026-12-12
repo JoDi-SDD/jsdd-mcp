@@ -1,10 +1,11 @@
 // The startup check (FR-KIT-01, FR-KIT-02) on a copy of the built package, one broken thing per case.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { delimiter, join } from 'node:path';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { copyPackage, discover, envWithPath, initialize, repoRoot, startServer, writeScript } from './helpers/package-copy.ts';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { cleanup, copyPackage, discover, envWithPath, initialize, repoRoot, startServer, tempDir, writeScript } from './helpers/package-copy.ts';
+
+after(cleanup);
 
 const pinned = (JSON.parse(readFileSync(join(repoRoot, 'kit-pin.json'), 'utf8')) as { version: string }).version;
 const fakeVersion = (v: string) => `echo '{"ok":true,"data":{"version":"${v}"}}'`;
@@ -16,7 +17,7 @@ function assertRefused(r: { code: number | null; stdout: string; stderr: string 
 
 test('starts with the bundled kit, ignoring a decoy kit in the working folder and on PATH', async () => {
   const dir = copyPackage();
-  const decoy = mkdtempSync(join(tmpdir(), 'jsdd-decoy-'));
+  const decoy = tempDir('jsdd-decoy-');
   mkdirSync(join(decoy, 'kit', 'bin'), { recursive: true });
   writeScript(join(decoy, 'kit', 'bin', 'jsdd'), fakeVersion('9.9.9')); // kit-version-check: allow
   const env = envWithPath(`${join(decoy, 'kit', 'bin')}${delimiter}${process.env.PATH ?? process.env.Path ?? ''}`);
@@ -50,7 +51,7 @@ for (const item of ['skills', 'bin/jsdd', 'templates', 'starters']) {
 
 test('refuses to start when no bash can be found', async () => {
   const dir = copyPackage();
-  const empty = mkdtempSync(join(tmpdir(), 'jsdd-empty-path-'));
+  const empty = tempDir('jsdd-empty-path-');
   const r = await startServer(dir, initialize, { env: envWithPath(empty) });
   assertRefused(r);
   assert.match(r.stderr, /bash is required/);

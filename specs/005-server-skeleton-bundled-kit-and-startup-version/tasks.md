@@ -40,7 +40,7 @@
 
 ### A1 · Follow-up from verify round 1
 
-- [ ] **T8** Remove the startup tests' temp folders → (A1/G4)
+- [x] **T8** Remove the startup tests' temp folders → (A1/G4)
   - files: `test/helpers/package-copy.ts`, `test/kit-startup.test.ts`, `test/package-copy.test.ts`
   - Test first: `test/package-copy.test.ts`, the two checks in A1's Design: the helper removes a copy, a `tempDir` folder and the copy's link while `node_modules/@modelcontextprotocol/server/package.json` in the repository survives; a child run of `test/kit-startup.test.ts` with `TMPDIR`/`TEMP`/`TMP` set to a fresh folder leaves it empty.
   - check: `npm run test:file -- test/package-copy.test.ts test/kit-startup.test.ts`

@@ -179,6 +179,7 @@ A new `inspector` job (ubuntu-latest, macos-latest and windows-latest, Node 26, 
 | --- | --- | --- |
 | T7 (A1/G1) | The CI `inspector` job has no separate `npm run build` step. | `gate:inspector`, `check:elicitation` and `test:inspector` each run `npm run build` first (T1's `package.json` scripts), so a separate step would only build twice. |
 | T1 (A1/G3) | `runJsdd` takes `(bash, kit, args)`, not `(args)`. | `checkKit` already found `bash` and the kit folder; passing them keeps `runJsdd` free of lookups and lets later tools reuse what startup found. `src/kit.ts` is still the only module that runs `bin/jsdd`. |
+| T8 (A1/G4) | The nested run of `test/kit-startup.test.ts` drops `NODE_TEST_CONTEXT` from its environment, uses `--test-reporter=spec`, and asserts `ℹ pass 10` in its output. | The outer test runner sets `NODE_TEST_CONTEXT`, and with it the nested `node --test` skipped its tests and still exited 0, so the first version of the check passed without running them. The fixed reporter keeps the count line the same on every Node line. Checked: without `after(cleanup)` the test now fails with "temp folder left empty". |
 
 ## Amendments
 

@@ -1,20 +1,51 @@
 // Copy the built package (dist/, package.json, kit-pin.json, kit/) into a temp folder, so a test
 // can break one thing in the copy and start the copied server. The copy links the repository's
-// node_modules (a junction on Windows, which needs no admin rights).
+// node_modules (a junction on Windows, which needs no admin rights). Every folder made here is
+// listed, and cleanup() removes them all: call it from an after() hook.
 import { spawn } from 'node:child_process';
-import { chmodSync, cpSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, lstatSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 export const repoRoot = join(import.meta.dirname, '..', '..');
 
+const made: Array<{ dir: string; link?: string }> = [];
+
+/** Make a temp folder that cleanup() removes. */
+export function tempDir(prefix: string): string {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  made.push({ dir });
+  return dir;
+}
+
 export function copyPackage(): string {
   const dir = mkdtempSync(join(tmpdir(), 'jsdd-mcp-copy-'));
+  made.push({ dir, link: join(dir, 'node_modules') }); // listed first, so a copy that fails partway is removed too
   for (const item of ['dist', 'package.json', 'kit-pin.json', 'kit']) {
     cpSync(join(repoRoot, item), join(dir, item), { recursive: true });
   }
   symlinkSync(join(repoRoot, 'node_modules'), join(dir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
   return dir;
+}
+
+/**
+ * Remove every folder this helper made. A copy's node_modules link is unlinked first, so the
+ * repository's own node_modules is never followed or touched. A folder that still can't be
+ * removed (a Windows handle still closing) is reported on stderr, not thrown.
+ */
+export function cleanup(): void {
+  for (const { dir, link } of made.splice(0)) {
+    try {
+      if (link && lstatSync(link).isSymbolicLink()) unlinkSync(link); // junctions report as symlinks too
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') process.stderr.write(`cleanup: could not unlink ${link}: ${(e as Error).message}\n`);
+    }
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch (e) {
+      process.stderr.write(`cleanup: could not remove ${dir}: ${(e as Error).message}\n`);
+    }
+  }
 }
 
 /** Write a bash script in place of `file` (used for fake bin/jsdd scripts). */
