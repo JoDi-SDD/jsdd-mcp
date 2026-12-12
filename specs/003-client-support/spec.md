@@ -34,7 +34,7 @@ Settles **ND-02** (which clients v1 is tested against). Phase 1's Milestone 1 mu
 
 <!-- What the spike must answer, from BACKLOG.md. Ticked once Findings answers it completely. -->
 
-- [ ] **G1** Which MCP clients support Skills, Elicitation, and Tasks today, and which should v1 be tested against?
+- [x] **G1** Which MCP clients support Skills, Elicitation, and Tasks today, and which should v1 be tested against?
 
 ## Briefing
 
@@ -128,13 +128,13 @@ Sources:
 - [x] **Q2** Should Claude Code be one of the v1 test clients, or only a reference? (G1) *Why:* it is the most complete client (Skills, both Elicitation modes, Tasks), but the intent excludes it from the success criteria and plugin users don't need the server (DEC-04). *Options:* counted test client / reference with manual checks only / not tested. *Suggested:* reference with manual checks: the only real host showing Skills, Elicitation and Tasks together.
 - [x] **Q3** Must v1 work in a client that supports only tools (no Skills, no Elicitation)? (G1) *Why:* most clients lack Skills, and Zed and Devin Desktop lack Elicitation. *Options:* full flow in tools-only clients / enforcement tools only (status, claim, tick) / not supported. *Suggested:* enforcement tools only, matching "Tools work in every client; skills reach the clients that support the extension".
 - [x] **Q4** When the client can't elicit, what should approval steps (FR-SPEC-02, FR-WORK-05 takeover) do? (G1) *Why:* a second "confirm" tool call would let the model approve itself (compare DEC-10). *Options:* refuse with "needs a person, client has no elicitation" / confirm-token tool / skip approval. *Suggested:* refuse with a clear message.
-- [ ] **Q5** Should the server also offer each skill as an MCP prompt for clients without the Skills extension? (G1) *Why:* Gemini CLI, Zed and Grok Build support prompts, VS Code Copilot doesn't expose them; it adds surface no requirement asks for. *Options:* no / prompts / rely on FR-SKL-03 resources only. *Suggested:* no for v1, as a backlog item.
-- [ ] **Q6** How many real clients, beyond Inspector, must pass before Milestone 1, and before v1? (G1) *Why:* each client adds a manual checklist per release and may need a paid plan. *Options:* 1 / 2 / 3 or more. *Suggested:* Milestone 1: Inspector plus one (VS Code); v1: two clients other than Claude Code (success criterion 2).
-- [ ] **Q7** Should client testing be automated, manual, or both? (G1) *Why:* Inspector CLI and `mcpdo` script Skills, Elicitation and Tasks reliably; model-driven headless runs are flaky and limited. *Options:* Inspector in CI plus a recorded manual checklist per real client / also automate one headless agent run / all manual. *Suggested:* Inspector in CI plus recorded manual checks.
-- [ ] **Q8** Is it acceptable for v1 to depend on client features that are still beta? (G1) *Why:* Skills in both Claude Code and VS Code are beta since November 2026. *Options:* yes, documented as beta / only claim GA features / wait. *Suggested:* yes, with project docs saying which clients have it in beta.
-- [ ] **Q9** Should Task mode for FR-LONG stay in v1, given that only Claude Code and Inspector drive Tasks? (G1) *Why:* server-side 2026-07-28 Tasks in the TS SDK are incomplete (DEC-12), and no counted client supports them. *Options:* keep as Should, with a synchronous fallback / defer Task mode until after v1 / drop. *Suggested:* synchronous verification in v1, Task mode deferred.
+- [x] **Q5** Should the server also offer each skill as an MCP prompt for clients without the Skills extension? (G1) *Why:* Gemini CLI, Zed and Grok Build support prompts, VS Code Copilot doesn't expose them; it adds surface no requirement asks for. *Options:* no / prompts / rely on FR-SKL-03 resources only. *Suggested:* no for v1, as a backlog item.
+- [x] **Q6** How many real clients, beyond Inspector, must pass before Milestone 1, and before v1? (G1) *Why:* each client adds a manual checklist per release and may need a paid plan. *Options:* 1 / 2 / 3 or more. *Suggested:* Milestone 1: Inspector plus one (VS Code); v1: two clients other than Claude Code (success criterion 2).
+- [x] **Q7** Should client testing be automated, manual, or both? (G1) *Why:* Inspector CLI and `mcpdo` script Skills, Elicitation and Tasks reliably; model-driven headless runs are flaky and limited. *Options:* Inspector in CI plus a recorded manual checklist per real client / also automate one headless agent run / all manual. *Suggested:* Inspector in CI plus recorded manual checks.
+- [x] **Q8** Is it acceptable for v1 to depend on client features that are still beta? (G1) *Why:* Skills in both Claude Code and VS Code are beta since November 2026. *Options:* yes, documented as beta / only claim GA features / wait. *Suggested:* yes, with project docs saying which clients have it in beta.
+- [x] **Q9** Should Task mode for FR-LONG stay in v1, given that only Claude Code and Inspector drive Tasks? (G1) *Why:* server-side 2026-07-28 Tasks in the TS SDK are incomplete (DEC-12), and no counted client supports them. *Options:* keep as Should, with a synchronous fallback / defer Task mode until after v1 / drop. *Suggested:* synchronous verification in v1, Task mode deferred.
 - [x] **Q10** Which clients can you test with your existing accounts and plans? (G1) *Why:* Copilot, Grok Build, Codex and Claude Skills need paid plans, some need org settings. *Options:* list what you pay for / willing to add one / free clients only (Inspector, Goose, Zed, Gemini/Antigravity). *Suggested:* pick from plans you already hold.
-- [ ] **Q11** Do the manual real-client checks need Windows before 1.0, or is Inspector CI on Windows enough? (G1) *Why:* specs/002 Q10 requires Windows with Git Bash before 1.0. *Options:* Inspector CI on Windows only / one manual Windows client pass before 1.0 / every release. *Suggested:* Inspector CI on all three OSes plus one manual Windows client pass before 1.0.
+- [x] **Q11** Do the manual real-client checks need Windows before 1.0, or is Inspector CI on Windows enough? (G1) *Why:* specs/002 Q10 requires Windows with Git Bash before 1.0. *Options:* Inspector CI on Windows only / one manual Windows client pass before 1.0 / every release. *Suggested:* Inspector CI on all three OSes plus one manual Windows client pass before 1.0.
 - [x] **Q12** How should success criterion 2 (full flow in two or more clients other than Claude Code) be met, given VS Code Copilot is the only one with MCP Skills, and only experimentally? (G1) *Options:* count Claude Code (needs a Claude plan) / add a scriptable Skills client (fast-agent, mcpc, MCPJam) as the second / relax it to one Skills client (VS Code Copilot) plus Codex as a tools-and-elicitation client / defer until more clients ship Skills. *Suggested:* relax it: VS Code Copilot for the full flow plus Codex for tools and elicitation.
 - [x] **Q13** How do you verify the Copilot path without a paid plan? (G1) *Options:* Copilot Free for the manual checklist / one-time Pro trial around release / 30-day Enterprise Cloud trial to also exercise admin policy / rely on enterprise users' reports. *Suggested:* Copilot Free for routine checks; one Enterprise Cloud trial before 1.0 only if the admin steps must be proven, otherwise document them as untested.
 - [x] **Q14** Does Q2 (Claude Code as a counted test client) stand, given you hold no Claude plan? (G1) *Options:* get a plan / downgrade to an optional check by contributors / drop it. *Suggested:* downgrade to an optional check.
@@ -154,6 +154,12 @@ Sources:
 - 2026-12-12 · answer to Q12 · Relax success criterion 2: VS Code Copilot for the full flow with skills, plus Codex for tools and form elicitation.
 - 2026-12-12 · answer to Q13 · Copilot Free for routine checks; one 30-day Enterprise Cloud trial before 1.0 only if the admin steps must be proven, otherwise documented as untested.
 - 2026-12-12 · answer to Q15 · Publish to the MCP Registry under a stable server ID and document an exact allowlist entry with a pinned version.
+- 2026-12-12 · answer to Q6 · Milestone 1 needs MCP Inspector plus Codex (enforcement is tools only). Claude Code and VS Code Copilot join for v1.
+- 2026-12-12 · answer to Q7 · Inspector scripted in CI, plus a recorded manual checklist per real client per release.
+- 2026-12-12 · answer to Q8 · v1 may rely on Skills while it is beta (Claude Code) or experimental (VS Code Copilot); project docs say which clients and how to turn it on.
+- 2026-12-12 · answer to Q9 · Defer Task mode: v1 runs verification synchronously; Task mode for FR-LONG goes to the backlog.
+- 2026-12-12 · answer to Q5 · No skills-as-prompts in v1; a backlog item. FR-SKL-03 resources already make skill files readable.
+- 2026-12-12 · answer to Q11 · Windows is covered by Inspector in CI only; no manual Windows pass in a real client.
 
 ## Findings
 
@@ -177,6 +183,13 @@ Sources:
 - **decision** Q2 stands: Claude Code is a counted test client; the owner has a Claude plan (Q14).
 - **decision** The Copilot path is verified on Copilot Free for routine checks; one 30-day GitHub Enterprise Cloud trial before 1.0 only if the admin steps must be proven, otherwise they are documented as untested (Q13).
 - **decision** Help enterprise admins: publish to the MCP Registry under a stable server ID, and document an exact allowlist entry with a pinned version (Q15).
+- **decision** Milestone 1 clients: MCP Inspector plus Codex (Q6).
+- **decision** v1 clients: Claude Code, VS Code Copilot and Codex, with Inspector (Q2, Q12, Q14).
+- **decision** Testing: Inspector scripted in CI, plus a recorded manual checklist per real client per release (Q7).
+- **decision** v1 may rely on Skills while beta or experimental in clients, documented (Q8).
+- **decision** Task mode deferred past v1; verification runs synchronously (Q9).
+- **decision** No skills-as-prompts fallback in v1; backlog item (Q5).
+- **decision** Windows: Inspector CI on all three OSes; no manual Windows pass in a real client (Q11).
 - **decision** Without Elicitation, approval steps refuse with a message that a person is needed (Q4).
 
 ## Recommendation and decisions
@@ -185,6 +198,11 @@ Sources:
 
 | Decision | Choice | Alternatives considered | Why |
 | --- | --- | --- | --- |
+| Test clients (settles ND-02) | Milestone 1: MCP Inspector plus Codex CLI. v1: Inspector, Claude Code, VS Code with GitHub Copilot, and Codex CLI. Copilot is the enterprise target and the full-flow client with MCP-served Skills; Codex covers tools and form Elicitation; Claude Code is counted. v1 may rely on Skills while beta (Claude Code) or experimental (VS Code), documented with how to turn it on. | Only clients with Skills; any tools-only client; a scriptable Skills client (fast-agent, mcpc, MCPJam) | Most enterprises use Copilot (Q1); only Claude Code and VS Code serve MCP Skills today, neither as stable; Codex is the owner's other client and enforcement needs tools only (Q2, Q6, Q8, Q12, Q14). |
+| How clients are tested | Inspector scripted in CI (CLI and `mcpdo`) on Linux, macOS and Windows; a recorded manual checklist per real client per release. Copilot is checked on Copilot Free; one 30-day GitHub Enterprise Cloud trial before 1.0 only if the admin steps must be proven, otherwise they are documented as untested. | Automated headless agent runs; all manual; a manual Windows client pass | Inspector scripts Skills, Elicitation and Tasks reliably; model-driven runs are flaky and `claude -p` has no Skills; the constitution allows recorded manual checks (Q7, Q11, Q13). |
+| Clients without Skills or Elicitation | Tools-only clients get the enforcement tools (status, claim, tick); skills reach only clients with the Skills extension, with no prompts fallback in v1. When the client can't elicit, approval steps (FR-SPEC-02, FR-WORK-05 takeover) refuse with a message that a person is needed. | Full flow everywhere; skills as prompts; a confirm-token tool; skipping approval | Matches the intent ("Tools work in every client"); a second tool call would let the model approve itself, against DEC-10 (Q3, Q4, Q5). |
+| Task mode | Deferred past v1: `run_verification` runs synchronously; Task mode for FR-LONG goes to the backlog. | Keep as Should with a synchronous fallback; drop | Only Claude Code and Inspector drive Tasks, and server-side Tasks in TS SDK 2.4.0 are incomplete (DEC-12) (Q9). |
+| Enterprise admin support | Publish to the MCP Registry under a stable server ID, and document an exact allowlist entry (`serverCommand`) with a pinned version, plus the "MCP servers in Copilot" policy toggle. | Document toggles only; nothing | The policy is off by default for Business and Enterprise, and allowlists match the exact launch command; registry-only orgs can't run it otherwise (Q15). |
 
 ## Deliverables
 
@@ -194,6 +212,14 @@ Sources:
 ## Follow-ups
 
 <!-- New specs, BACKLOG items, experiments, or open questions this spike created. -->
+
+Doc changes the decisions need:
+
+- docs/intent.md success criterion 2: relax "full flow in two or more clients other than Claude Code" to the full flow in VS Code Copilot plus tools and form Elicitation in Codex.
+- docs/requirements.md: FR-LONG-01 drops "as a Task" for v1 (Task mode to the backlog); FR-SPEC-02 and FR-WORK-05 add the refusal when the client can't elicit; a new requirement for the MCP Registry entry and the documented allowlist entry.
+- PLAN.md Milestone 1: "tested with MCP Inspector and Codex CLI".
+- BACKLOG.md: skills as MCP prompts for clients without the Skills extension; Task mode for FR-LONG; re-check client support when Codex or others ship MCP Skills.
+
 
 Things to try (from research; run now or leave for the foundations work):
 
@@ -216,3 +242,5 @@ Things to try (from research; run now or leave for the foundations work):
 - 2026-12-12 Q1, Q10 answered.
 - 2026-12-12 Copilot and Codex research added; VS Code Skills cell corrected; Q12–Q15 added.
 - 2026-12-12 Q12–Q15 answered; corrected the Claude plan assumption.
+- 2026-12-12 Q6–Q9 answered.
+- 2026-12-12 Q5, Q11 answered; G1 answered; recommendation drafted.
