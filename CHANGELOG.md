@@ -11,3 +11,4 @@
 - Kit needs filed as kit requests JoDi-SDD/JoDi-SDD#42–#53. PLAN.md links them instead of describing kit releases, and DEC-09 is reworded so release grouping is the kit's call.
 - Docs describe the pinned-kit convention directly instead of pointing at another product.
 - Kit pinned at v0.12.2 in `kit-pin.json` (tag, release tarball and its sha256, DEC-13). It delivers kit requests JoDi-SDD/JoDi-SDD#42–#53; PLAN.md ticks both kit items.
+- Spec 004: npm package layout, build (`npm run build` fetches the pinned kit and checks its sha256), test command (`npm test`), an empty stdio server answering 2025-era and 2026-07-28 clients, and CI on macOS, Linux, and Windows with Git Bash across Node 22, 24, and 26, with packaging and skill-verifier checks. ND-04 settled as DEC-14: the only supported kit version is the one in `kit-pin.json`.

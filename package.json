@@ -24,7 +24,7 @@
     "test:file": "npm run build && node --test",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "check:kit": "node scripts/check-kit-contents.mjs && node scripts/check-kit-version-source.mjs",
-    "check:docs": "node -e \"process.exit(1)\"",
+    "check:docs": "node scripts/check-docs.mjs",
     "check:package": "node scripts/check-package.mjs",
     "verify:skills": "node scripts/verify-skills.mjs",
     "check:node-lines": "node scripts/check-node-lines.mjs",
