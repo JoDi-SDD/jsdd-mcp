@@ -3,7 +3,7 @@
 **Round:** 1 · **Date:** 2026-12-12 · **Git range:** origin/main..HEAD (a250f88..1e91a15, the `[005]` commits)
 **Outcome:** gaps found
 **Decision:** approved (JoDi27, 2026-12-12)
-**Planned as:**
+**Planned as:** A1 in plan.md
 
 ## Acceptance criteria
 

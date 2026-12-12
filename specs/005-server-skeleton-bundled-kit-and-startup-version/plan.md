@@ -172,3 +172,53 @@ A new `inspector` job (ubuntu-latest, macos-latest and windows-latest, Node 26, 
 - **Directory junctions** for `node_modules` in the package copy are untested on the Windows runner. If they fail, the copy runs `npm ci --omit=dev` offline from the npm cache, and the task records a Deviation.
 - **Startup time.** The check adds one `bash` spawn, about 0.1 s on macOS and Linux and a few hundred ms in Git Bash. That is within any client's start timeout.
 - **`jq` missing** is reported through the kit's own message in the stderr tail, not by a separate check. That keeps the kit's runtime needs stated in one place (kit request #50).
+
+## Deviations
+
+| Task | Change | Why |
+| --- | --- | --- |
+| T7 (A1/G1) | The CI `inspector` job has no separate `npm run build` step. | `gate:inspector`, `check:elicitation` and `test:inspector` each run `npm run build` first (T1's `package.json` scripts), so a separate step would only build twice. |
+| T1 (A1/G3) | `runJsdd` takes `(bash, kit, args)`, not `(args)`. | `checkKit` already found `bash` and the kit folder; passing them keeps `runJsdd` free of lookups and lets later tools reuse what startup found. `src/kit.ts` is still the only module that runs `bin/jsdd`. |
+
+## Amendments
+
+### A1 · Verify round 1 (2026-12-12)
+
+Source: verify-report.md round 1, approved by JoDi27, 2026-12-12.
+
+| Gap | Action | Became |
+| --- | --- | --- |
+| G1 | Record a Deviation (option a) | Deviations row A1/G1 |
+| G2 | Move to BACKLOG.md (option a) | BACKLOG.md "Next": a clear startup message when `kit-pin.json` is missing or unreadable |
+| G3 | Record a Deviation | Deviations row A1/G3 |
+| G4 | Fix the code (option a): remove the startup tests' temp folders | T8 |
+
+#### Decisions
+
+| # | Decision | Alternatives | Why |
+| --- | --- | --- | --- |
+| A1-1 | G1: Deviation (a) | add a build step (b) | Chosen by JoDi27. Each script builds first. |
+| A1-2 | G2: BACKLOG.md (a) | widen R4 and fix (b) | Chosen by JoDi27. No R covers `kit-pin.json`, and it always ships in the package. |
+| A1-3 | G4: fix the tests (a) | BACKLOG.md (b) | Chosen by JoDi27. |
+
+#### Design
+
+- **Temp folder cleanup.** `test/helpers/package-copy.ts` keeps a list of every folder it creates. `copyPackage()` adds the copy right after `mkdtempSync`, before copying and linking, so a copy that fails partway is still removed. A new `tempDir(prefix)` makes any other folder a test needs and adds it. A new `cleanup()` removes every folder on the list:
+  1. For a package copy, `lstatSync(<copy>/node_modules)`: when `isSymbolicLink()` is true (libuv reports Windows junctions as symlinks), `unlinkSync` it, which removes the link without touching its target. `ENOENT` is ignored, since the copy may have failed before the link was made. A real folder (the `npm ci` fallback in Risks) is left to the next step.
+  2. `rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })`. The retries cover Windows `EBUSY`/`EPERM` from a handle still closing. If a folder still can't be removed, `cleanup()` writes its path and error to stderr and goes on, so a stuck folder never fails the test file.
+- `test/kit-startup.test.ts` makes its decoy and empty-PATH folders with `tempDir` and calls `cleanup` from an `after()` hook.
+- **Check.** `test/package-copy.test.ts` (new) proves both halves of G4:
+  - Helper: it creates a copy and a `tempDir` folder, calls `cleanup()`, and asserts both folders and the copy's `node_modules` link are gone, while a file inside the repository's `node_modules` (`@modelcontextprotocol/server/package.json`) is still there. A removal that followed the link would have emptied that folder.
+  - Startup tests: it runs `node --test test/kit-startup.test.ts` as a child process with `TMPDIR`, `TEMP` and `TMP` all set to a fresh folder (what `os.tmpdir()` reads), and asserts the child passed and left that folder empty. Then it removes the folder.
+
+#### Test strategy
+
+| Acceptance criterion | Verified by |
+| --- | --- |
+| AC-1, AC-3 to AC-6 | `test/kit-startup.test.ts`, unchanged in what it asserts; it now cleans up after itself. This is a regression guard. |
+| (G4) | `test/package-copy.test.ts` (new): the helper removes copies, temp folders and the copy's link while a file inside the repository's `node_modules` survives; a child run of `test/kit-startup.test.ts` with its own temp folder leaves it empty. |
+
+#### Risks
+
+- **Following the link.** The helper unlinks the copy's `node_modules` link before removing the copy, so how `rmSync` treats links in Node 22, 24 or 26 doesn't matter. The test asserts a file inside the repository's `node_modules` survives, on all three OSes in CI.
+- **Windows file locks.** `rmSync` retries; a folder that still can't be removed is reported, not thrown, so the suite stays green and the leak is visible in the log.
