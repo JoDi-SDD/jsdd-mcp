@@ -2,7 +2,7 @@
 id: 005
 title: "Server skeleton, bundled kit, and startup version check"
 type: feature
-status: draft
+status: planned
 phase: 1
 depends_on: ["004"]
 refs: ["PLAN.md Phase 1: Server skeleton, bundled kit, and startup version check", "FR-KIT-01", "FR-KIT-02"]
@@ -103,3 +103,5 @@ A contributor changes the server and wants CI to say whether it still works in r
 
 - 2026-12-12 Created.
 - 2026-12-12 Clarified: skills verifier moves to the skills spec, elicitation check uses a fixture server, Milestone 1 client checks get their own spec.
+- 2026-12-12 Approved (by JoDi27, by running /jsdd:plan).
+- 2026-12-12 Planned: plan.md and tasks.md (7 tasks).
