@@ -49,5 +49,7 @@ Settles ND-02. Depends on nothing.
 - Skills as MCP prompts for clients without the Skills extension (DEC-16).
 - Re-check client support when Codex or other clients ship MCP Skills, or VS Code makes them stable (DEC-14).
 - MCP Registry entry and the documented enterprise allowlist entry (DEC-18). · FR-DIST
+- v1 client check, VS Code with Copilot Free: the stdio server in a Copilot-harness session with `chat.agentHost.mcpSkills.enabled`; served skills appear as `/<server>:<skill>`, form and URL elicitation work, and the decline path refuses (DEC-14, DEC-15, specs/003-client-support).
+- v1 client check, Claude Code interactive: served skills load as `<server>:<skill>`, the approval prompt appears, and names don't collide with the plugin's skills when both are installed (DEC-14, specs/003-client-support).
 - Release own claims on stdin close; `run_spec_to_pr`. · FR-WORK-06, FR-LONG-02
 - `.mcpb` bundle for one-click install (DEC-13 follow-up, specs/002-language-and-sdk Q9).

@@ -20,7 +20,7 @@ Each is a spike spec run with `/jsdd:spike`; their goal questions are in `BACKLO
 
 - [x] **Kit surface** · ND-06 · [001](specs/001-kit-surface/spec.md)
 - [x] **Language and SDK** · ND-01, ND-03 · [002](specs/002-language-and-sdk/spec.md)
-- [ ] **Client support** · ND-02
+- [x] **Client support** · ND-02 · [003](specs/003-client-support/spec.md)
 
 ### Foundations
 
@@ -43,6 +43,7 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
 - [ ] Repository layout, build, test command, and CI (TypeScript, DEC-12; npm package with the pinned kit, DEC-13). · NFR-PORT-01
   - Windows with Git Bash: a Windows CI job here, required before 1.0 (specs/002-language-and-sdk Q10).
   - Checks to include: `npm pack` with the bundled kit, installed, still runs `bash <bundle>/bin/jsdd version --json`; a minimal `loadSkills` server on the bundled `skills/` passes MCP Inspector's skill verifier.
+  - Inspector CI gate on both protocol eras (`legacy` and `modern`): `skills/list --verify --require-digests` and `tools/list --strict` against the skeleton server; and a 2025-11-25 client still gets elicitation through the SDK shim (Inspector in `legacy` era) (specs/003-client-support, DEC-15).
 
 ### Exit criteria
 
@@ -53,6 +54,12 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
 ## Phase 1: MVP
 
 Milestone 1: prove the enforcement idea. Tested with MCP Inspector and Codex CLI (DEC-14).
+
+Milestone 1 client checks (specs/003-client-support, DEC-15):
+
+- An `mcpdo` script for a form and a URL elicitation round trip, run in CI.
+- Codex interactive: form elicitation surfaces with the default `on-request` policy and with `mcp_elicitations=true`; URL mode tried.
+- Codex `codex exec` with `default_tools_approval_mode="auto"`: status, claim and tick work, and an elicitation is recorded as declined or cancelled; decides whether a headless Codex run can join CI.
 
 - [ ] Server skeleton, bundled kit, and startup version check. · FR-KIT
 - [ ] Skills served from the bundled kit (kit requests #51–#53, delivered in the pinned kit). · FR-SKL, NFR-SEC-01

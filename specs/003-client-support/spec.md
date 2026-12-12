@@ -2,7 +2,7 @@
 id: 003
 title: "Client support"
 type: spike
-status: in-progress
+status: done
 phase: 0
 depends_on: []
 refs:
@@ -207,7 +207,7 @@ Sources:
 ## Deliverables
 
 - [x] Every goal question answered, and the recommendation agreed with the user
-- [ ] BACKLOG.md items settled by this spike updated
+- [x] BACKLOG.md items settled by this spike updated
 
 ## Follow-ups
 
@@ -221,7 +221,8 @@ Doc changes the decisions need (applied 2026-12-12 with DEC-14 to DEC-18):
 - BACKLOG.md: skills as MCP prompts for clients without the Skills extension; Task mode for FR-LONG; re-check client support when Codex or others ship MCP Skills.
 
 
-Things to try (from research; run now or leave for the foundations work):
+Things to try (from research). Placed 2026-12-12, agreed with the owner: the Inspector CI gate and the legacy elicitation-shim check are checks in the PLAN.md foundations item; the `mcpdo` form and URL elicitation script, Codex interactive and `codex exec` are Milestone 1 client checks in PLAN.md; the VS Code Copilot Free check (which absorbs the VS Code 1.147+ item) and the Claude Code interactive check are BACKLOG.md "Next" items. Dropped: the Gemini variant of the tools-only run (Codex covers it), fast-agent or mcpc as a CI Skills client (DEC-15), and the Tasks half of the `mcpdo` script (DEC-17).
+
 
 - Inspector CI gate: `skills/list --verify --require-digests` and `tools/list --strict` on both `legacy` and `modern` eras against the skeleton server (~2 h; extends the planned foundations check).
 - `mcpdo` script for a form and a URL elicitation round trip, plus a modern task reaching `input_required`, on a throwaway TS SDK 2.4.0 server (~half a day).
@@ -245,3 +246,4 @@ Things to try (from research; run now or leave for the foundations work):
 - 2026-12-12 Q6–Q9 answered.
 - 2026-12-12 Q5, Q11 answered; G1 answered; recommendation drafted.
 - 2026-12-12 Recommendation agreed; written as DEC-14 to DEC-18; intent, requirements, PLAN.md and BACKLOG.md updated.
+- 2026-12-12 Verified and closed: every question answered and logged, DEC-14 to DEC-18 recorded, ND-02 ticked, follow-ups placed in PLAN.md and BACKLOG.md.
