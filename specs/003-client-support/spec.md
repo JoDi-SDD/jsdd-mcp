@@ -1,0 +1,176 @@
+---
+id: 003
+title: "Client support"
+type: spike
+status: in-progress
+phase: 0
+depends_on: []
+refs:
+  - "BACKLOG.md Spikes: Client support"
+  - "PLAN.md Phase 0 Spikes: Client support · ND-02"
+updated: 2026-12-12
+---
+
+# 003 · Client support
+
+<!--
+A spike answers questions and settles decisions; it does not ship production code. Run it with /jsdd:spike 003:
+the spike-researcher agent prepares a briefing and questions, you answer and add information over as many sessions
+as it takes, and everything learned is recorded here. Prototypes are throwaway and live under specs/003-*/prototype/.
+Progress counts the checkboxes in Goal questions, Questions for you, and Deliverables.
+-->
+
+## Inbox
+
+<!-- Drop notes, links, constraints, or decisions here at any time, in any form. The next /jsdd:spike session moves them into the Log and Findings and clears this section. -->
+
+## Why
+
+<!-- The decision this spike unblocks, and the BACKLOG.md MVP items it settles. -->
+
+Settles **ND-02** (which clients v1 is tested against). Phase 1's Milestone 1 must be "tested with MCP Inspector and from at least one client", and how much the server leans on Skills, Elicitation and Tasks (FR-SKL, FR-LONG, the elicitation-based flows) depends on which clients support them. The suggested answer in ND-02 is the clients that support Skills plus one tools-only client; if few clients support Skills, the server leads with tools. Closing it is one of the Phase 0 exit criteria.
+
+## Goal questions
+
+<!-- What the spike must answer, from BACKLOG.md. Ticked once Findings answers it completely. -->
+
+- [ ] **G1** Which MCP clients support Skills, Elicitation, and Tasks today, and which should v1 be tested against?
+
+## Briefing
+
+<!-- Prepared by the spike-researcher agent: what the repository and current docs already say, with sources. -->
+
+### What the repository already says
+
+- Known: ND-02 is open, with options "clients that support Skills" or "any client with tools only" (docs/decisions.md, Still open).
+- Known: transport is local stdio only (DEC-07). Clients that only reach remote servers (claude.ai web, ChatGPT) are out of reach without a bridge.
+- Known: Milestone 1 must be "tested with MCP Inspector and from at least one client" (PLAN.md, Phase 1).
+- Known: the success criteria count only clients other than Claude Code: enforcement proven in one, the full flow usable in two or more (docs/intent.md, Success criteria 1–2).
+- Known: "Tools work in every client; skills reach the clients that support the Skills extension" (docs/intent.md, Users).
+- Known: Skills are a Phase 1 Must (FR-SKL-01..03). Elicitation is needed by FR-SPEC-02 (S) and FR-WORK-05 (S). Tasks are needed by FR-LONG-01 (S) and FR-LONG-02 (C) (docs/requirements.md).
+- Known: TS SDK 2.4.0 ships Skills (`loadSkills`) and form and URL Elicitation, and works on both the 2025-11-25 and 2026-07-28 revisions. Server-side 2026-07-28 Tasks are incomplete (DEC-12; specs/002 Researched).
+- Known: every acceptance criterion needs an automated test or a recorded manual check (constitution, Engineering article 2). P4 forbids naming a client in code or served content; project docs may.
+- Known: the tick tool refuses manual checks, so the model can't approve its own work (DEC-10).
+- Known: the foundations item already plans a CI check that a minimal `loadSkills` server passes Inspector's skill verifier (PLAN.md, Foundations).
+- Suggested: test against the clients that support Skills plus one tools-only client, and lead with tools if few support Skills (BACKLOG.md ND-02).
+- Unknown: which clients the owner and target users use; whether v1 must work end to end without Skills or Elicitation; how many clients to test; manual or automated client testing.
+
+### Researched: client support matrix
+
+All checked 2026-12-12 unless a date is given. Source keys follow the table.
+
+| Client (spec revision) | Skills ext. | Form elicit. | URL elicit. | Tasks | stdio | Tools | Prompts | Resources | Headless / scripting | OS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **MCP Inspector** 2.x: web, CLI, TUI, `mcpdo` (legacy by default; `auto`; `modern` = 2026-07-28) [O] | Partial: verifier only (`skills/list --verify --require-digests`, exit 7/8/9); since 2.6.0, on SDK `ext/skills` since 2.13.0 [A,B,O] | Yes [O] | Yes [O] | Yes, legacy and modern; `input_required` → `tasks/update` [O] | Yes | Yes | Yes | Yes, incl. `resources/directory/read` | `--cli --format json` with stable exit codes; `mcpdo` for scripted multi-step flows (`elicitation/respond`) [O] | Any OS with Node |
+| **Claude Code** (TS SDK 2.0 runtime negotiates 2026-07-28, else falls back) [C] | Beta since v2.1.331; not in `claude -p`, Agent SDK, GitHub Actions or cloud sessions. Needs a recent model and a direct Anthropic connection; off for Team/Enterprise until an admin enables it [C,D] | Yes [C] | Yes: on 2026-07-28, and earlier revisions for stdio servers since v2.1.287 [C] | Yes since v2.1.304, 2026-07-28 only; not in `-p` [C] | Yes | Yes | Yes [C] | Yes [C] | `claude -p --mcp-config … --strict-mcp-config`, stream-json. In `-p` an elicitation inside a task cancels the task [C] | Not checked |
+| **Claude Desktop chat / claude.ai** (2025-era `initialize` per [P], 2026-07-31) | "Claude" beta for connectors [B,D]. Desktop doesn't support skills from connectors; local `claude_desktop_config.json` servers: unknown [C,D] | GA "in Claude"; surfaces not listed [D] | Same as form [D] | In new chats, with connectors that support Tasks [D] | Desktop yes; web remote only [P] | Yes | Unknown | Unknown | None | macOS, Windows (not rechecked) |
+| **VS Code + GitHub Copilot** (2025-11-25 per [F,P]) | Docs conflict. Beta in 1.147+, `chat.agentHost.mcpSkills.enabled`, "on by default" [B,E] (2026-11-18). The Copilot MCP page (2026-12-09) says skills come from agent plugins, not MCP [F] | Yes, during an active turn; cancelled in Autopilot [F] | Yes, same rule [F] | Not documented [F] | Yes | Yes | Not in Copilot sessions (editor `/mcp.<server>.<prompt>` only) [F] | Only inside MCP Apps [F] | Copilot CLI `copilot -p` shares the user MCP config [F,Q]; elicitation under `-p` unknown | macOS, Linux, Windows |
+| **Cursor, renamed Grok Build 2026-11-30** (revision not published [P]) | Not mentioned [A,G] | "Supported", mode not stated [G] | Unknown | Not mentioned | Yes | Yes | Yes [G] | Yes [G] | Unknown for MCP | Not checked |
+| **Codex CLI / ChatGPT** (Codex: MRTR `input_required` merged 2026-07-28, PR #35725 [H]) | ChatGPT "Partial" in [A], but "planned; skill import rolled back November 2026" in [B] | Codex: yes for custom servers (PR #17043, 2026-04) [H] | Unknown (third-party says pending) | Unknown | Codex yes; ChatGPT remote HTTP only [H,R,P] | Yes | Unknown | Unknown | `codex exec`; elicitation there unknown | Not checked |
+| **Gemini CLI** (2025-06-18 per [P]); replaced by Antigravity CLI for unpaid and Google One users 2026-06-18 [I] | Not mentioned [I] | Not mentioned [I] | Not mentioned | Not mentioned | Yes | Yes | Yes, as slash commands [I] | Yes, `@server://…` [I] | `-p`, `--output-format json/stream-json`, exit codes [I] | Not checked |
+| **Goose** | Planned [B] | Yes, desktop and CLI; 5-minute timeout [J] | Not mentioned [J] | Unknown | Yes | Yes | Unknown | Unknown | Not checked | Not checked |
+| **Zed** (links 2025-11-25 [K]) | Not mentioned | Not supported; "contributions welcome" [K] | No | Not mentioned | Yes | Yes | Yes [K] | Not mentioned | None found | Not checked |
+| **JetBrains AI Assistant** 2026.3 | No; skills are an IDE feature [L] | Not mentioned | Not mentioned | Not mentioned | Yes | Yes | Not mentioned | Not mentioned | None found | Win/macOS/Linux |
+| **Windsurf, now Devin Desktop** (legacy Cascade) | Unknown | No, open feature request [N] | No | Unknown | Yes | Yes (100-tool cap) | Unknown | Unknown | Devin CLI; MCP behaviour unknown | Not checked |
+| **Continue** | Not mentioned | Not mentioned | Not mentioned | Not mentioned | Yes | Yes, agent mode only [M] | Unclear [M] | Not mentioned | Not checked | Not checked |
+| **Cline** | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Other hosts with Skills [A,B] | fast-agent (beta), MCPJam Inspector (beta, v3.17.0), mcpc (beta, v0.7.0), Glean (beta), Cherry Studio (merged, unreleased), opencode (behind a flag) | | | | | | | | fast-agent and mcpc can be scripted | |
+
+- The official extension matrix [A] still shows blank Skills cells for Claude Code and VS Code, which shipped in November 2026 [B,C,E]; treat it as stale (community-maintained).
+- Only Claude Code [C], Claude connectors [D] and Inspector [O] drive Tasks in practice; [A] lists only Microsoft Agent Framework (Partial).
+- Most clients are still on the 2025-era `initialize` protocol [P, 2026-07-31]. The server must serve both eras; TS SDK 2.4.0 does, with an elicitation shim for 2025 clients (specs/002).
+- On a 2026-07-28 connection a legacy `elicitInput` call errors; use MRTR `inputRequired(...)` instead [O].
+- Claude Code names MCP skills `<server>:<skill>`, shows at most 100 per server, and scans only some connectors' skills [C].
+- Name changes: Cursor is now Grok Build (2026-11-30), Windsurf docs live at Devin Desktop, Gemini CLI was replaced by Antigravity CLI for some users.
+- No headless Skills in any real client found: Claude Code has none in `-p`, so the only automated Skills check is Inspector's verifier, which checks the server but loads nothing into a model.
+
+Sources:
+- [A] modelcontextprotocol.io/extensions/client-matrix
+- [B] github.com/modelcontextprotocol/ext-skills docs/implementations.md
+- [C] code.claude.com/docs/en/mcp
+- [D] claude.com/changelog/mcp-servers-now-deliver-skills and /changelog/mcp-elicitation (2026-11-24)
+- [E] techcommunity.microsoft.com, "Skills over MCP are now available in VS Code" (2026-11-18)
+- [F] code.visualstudio.com/api/extension-guides/ai/mcp and /docs/copilot/chat/mcp-servers (2026-12-09)
+- [G] docs.grok.com/build/agents-window/mcp (cursor.com/docs/context/mcp redirects here)
+- [H] learn.chatgpt.com/docs/extend/mcp?surface=cli; github.com/openai/codex PRs #17043 and #35725
+- [I] geminicli.com/docs/tools/mcp-server (2026-12-08) and /docs/cli/headless
+- [J] goose-docs.ai/docs/guides/mcp-elicitation
+- [K] zed.dev/docs/ai/mcp
+- [L] jetbrains.com/help/ai-assistant/mcp.html (2026.3)
+- [M] docs.continue.dev/customize/deep-dives/mcp
+- [N] docs.devin.ai/desktop/cascade/mcp; windsurf.canny.io elicitation feature request
+- [O] modelcontextprotocol.io/docs/2026-07-28/tools/inspector/{cli,mcpdo,protocol-eras}
+- [P] zuplo.com/learn/mcp/compatibility (third party; client rows verified 2026-07-31)
+- [Q] docs.github.com Copilot CLI command reference
+- [R] developers.openai.com/plugins/build/mcp-server
+
+## Questions for you
+
+<!-- Prepared by the agent, highest impact first; each says which goal questions it serves, why it matters, the options, and a suggested answer. Ticked when answered or skipped. -->
+
+- [ ] **Q1** Which MCP clients do you and your intended first users actually work in day to day? (G1) *Why:* success criterion 2 needs two clients other than Claude Code, and testing clients nobody uses proves little. *Options:* VS Code + Copilot / Grok Build (Cursor) / Codex CLI / Gemini or Antigravity CLI / Zed / JetBrains / Goose / other. *Suggested:* VS Code + Copilot plus one terminal agent (Codex CLI or Gemini CLI): VS Code is the only non-Claude host with Skills shipped, and both are cross-platform.
+- [x] **Q2** Should Claude Code be one of the v1 test clients, or only a reference? (G1) *Why:* it is the most complete client (Skills, both Elicitation modes, Tasks), but the intent excludes it from the success criteria and plugin users don't need the server (DEC-04). *Options:* counted test client / reference with manual checks only / not tested. *Suggested:* reference with manual checks: the only real host showing Skills, Elicitation and Tasks together.
+- [x] **Q3** Must v1 work in a client that supports only tools (no Skills, no Elicitation)? (G1) *Why:* most clients lack Skills, and Zed and Devin Desktop lack Elicitation. *Options:* full flow in tools-only clients / enforcement tools only (status, claim, tick) / not supported. *Suggested:* enforcement tools only, matching "Tools work in every client; skills reach the clients that support the extension".
+- [x] **Q4** When the client can't elicit, what should approval steps (FR-SPEC-02, FR-WORK-05 takeover) do? (G1) *Why:* a second "confirm" tool call would let the model approve itself (compare DEC-10). *Options:* refuse with "needs a person, client has no elicitation" / confirm-token tool / skip approval. *Suggested:* refuse with a clear message.
+- [ ] **Q5** Should the server also offer each skill as an MCP prompt for clients without the Skills extension? (G1) *Why:* Gemini CLI, Zed and Grok Build support prompts, VS Code Copilot doesn't expose them; it adds surface no requirement asks for. *Options:* no / prompts / rely on FR-SKL-03 resources only. *Suggested:* no for v1, as a backlog item.
+- [ ] **Q6** How many real clients, beyond Inspector, must pass before Milestone 1, and before v1? (G1) *Why:* each client adds a manual checklist per release and may need a paid plan. *Options:* 1 / 2 / 3 or more. *Suggested:* Milestone 1: Inspector plus one (VS Code); v1: two clients other than Claude Code (success criterion 2).
+- [ ] **Q7** Should client testing be automated, manual, or both? (G1) *Why:* Inspector CLI and `mcpdo` script Skills, Elicitation and Tasks reliably; model-driven headless runs are flaky and limited. *Options:* Inspector in CI plus a recorded manual checklist per real client / also automate one headless agent run / all manual. *Suggested:* Inspector in CI plus recorded manual checks.
+- [ ] **Q8** Is it acceptable for v1 to depend on client features that are still beta? (G1) *Why:* Skills in both Claude Code and VS Code are beta since November 2026. *Options:* yes, documented as beta / only claim GA features / wait. *Suggested:* yes, with project docs saying which clients have it in beta.
+- [ ] **Q9** Should Task mode for FR-LONG stay in v1, given that only Claude Code and Inspector drive Tasks? (G1) *Why:* server-side 2026-07-28 Tasks in the TS SDK are incomplete (DEC-12), and no counted client supports them. *Options:* keep as Should, with a synchronous fallback / defer Task mode until after v1 / drop. *Suggested:* synchronous verification in v1, Task mode deferred.
+- [ ] **Q10** Which clients can you test with your existing accounts and plans? (G1) *Why:* Copilot, Grok Build, Codex and Claude Skills need paid plans, some need org settings. *Options:* list what you pay for / willing to add one / free clients only (Inspector, Goose, Zed, Gemini/Antigravity). *Suggested:* pick from plans you already hold.
+- [ ] **Q11** Do the manual real-client checks need Windows before 1.0, or is Inspector CI on Windows enough? (G1) *Why:* specs/002 Q10 requires Windows with Git Bash before 1.0. *Options:* Inspector CI on Windows only / one manual Windows client pass before 1.0 / every release. *Suggested:* Inspector CI on all three OSes plus one manual Windows client pass before 1.0.
+
+## Log
+
+<!-- Append-only, oldest first: "- YYYY-MM-DD · <source> · <what was answered, added, or found>". -->
+
+- 2026-12-12 · research · Client support matrix built (Briefing). Only Claude Code and VS Code 1.147+ serve Skills, both beta since November 2026, and VS Code docs conflict. Only Claude Code (and Claude connectors) drive Tasks among real clients. MCP Inspector is the only client that scripts Skills, Elicitation and Tasks. Most clients are still on the 2025-era protocol. Q1–Q11 drafted.
+- 2026-12-12 · answer to Q2 · Claude Code is a counted v1 test client, with the same checklist as the other clients (not just a reference).
+- 2026-12-12 · answer to Q3 · In tools-only clients (no Skills, no Elicitation), v1 must support the enforcement tools only (status, claim, tick); skills reach only clients with the Skills extension.
+- 2026-12-12 · answer to Q4 · When the client can't elicit, approval steps (FR-SPEC-02 approval, FR-WORK-05 takeover) refuse with a clear message that a person is needed; no confirm-token tool, no skipping.
+
+## Findings
+
+<!-- Per goal question. Label each point as a decision (by the user), a fact (with source), or an assumption (to confirm). -->
+
+### G1
+
+- **fact** Skills are served by Claude Code (beta, interactive only) and VS Code 1.147+ (beta, docs conflict); no other mainstream client has shipped them (Briefing [B,C,E,F]).
+- **fact** Form Elicitation: Claude Code, Claude Desktop/claude.ai, VS Code Copilot, Codex CLI, Goose, Inspector. Not Zed, not Devin Desktop (Briefing).
+- **fact** Tasks: only Claude Code, Claude connectors and Inspector (Briefing [C,D,O]).
+- **fact** Inspector CLI and `mcpdo` can script Skills verification, Elicitation and Tasks with stable exit codes; no real client loads skills headlessly (Briefing [O,C]).
+- **decision** Claude Code is a counted v1 test client (Q2). Open: whether it counts toward success criterion 2, which today names only clients other than Claude Code (docs/intent.md).
+- **decision** Tools-only clients get the enforcement tools (status, claim, tick); the full flow needs Skills (Q3).
+- **decision** Without Elicitation, approval steps refuse with a message that a person is needed (Q4).
+
+## Recommendation and decisions
+
+<!-- Drafted when every goal question is answered, and agreed with the user. -->
+
+| Decision | Choice | Alternatives considered | Why |
+| --- | --- | --- | --- |
+
+## Deliverables
+
+- [ ] Every goal question answered, and the recommendation agreed with the user
+- [ ] BACKLOG.md items settled by this spike updated
+
+## Follow-ups
+
+<!-- New specs, BACKLOG items, experiments, or open questions this spike created. -->
+
+Things to try (from research; run now or leave for the foundations work):
+
+- Inspector CI gate: `skills/list --verify --require-digests` and `tools/list --strict` on both `legacy` and `modern` eras against the skeleton server (~2 h; extends the planned foundations check).
+- `mcpdo` script for a form and a URL elicitation round trip, plus a modern task reaching `input_required`, on a throwaway TS SDK 2.4.0 server (~half a day).
+- Confirm a 2025-11-25 client gets elicitation through the SDK shim, Inspector in `legacy` era (~1 h).
+- VS Code 1.147+: do a stdio server's skills appear with `chat.agentHost.mcpSkills.enabled`, and do prompts and resources show up? Settles the doc conflict (~1–2 h).
+- Claude Code, interactive: load served skills as `jsdd-mcp:<skill>`, check the approval prompt and name collisions with the plugin's skills (~1 h).
+- Tools-only headless run (`codex exec` or `gemini -p --output-format json`) that claims and ticks one task, to judge whether an automated real-client check is stable (~half a day).
+- fast-agent or mcpc as a scriptable client that loads skills, as a possible CI Skills client (~1–2 h).
+
+## Changelog
+
+- 2026-12-12 Created.
+- 2026-12-12 Briefing and questions Q1–Q11 prepared; status in-progress.
+- 2026-12-12 Q2–Q4 answered.
