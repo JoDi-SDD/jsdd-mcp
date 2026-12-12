@@ -46,7 +46,7 @@
 
 ### A1 · Follow-up from verify round 1
 
-- [ ] **T10** Harden the kit-version scanner and test it → AC-9 (A1/G1)
+- [x] **T10** Harden the kit-version scanner and test it → AC-9 (A1/G1)
   - files: `scripts/check-kit-version-source.mjs`, `test/check-kit-version-source.test.ts`
   - check: `npm run test:file -- test/check-kit-version-source.test.ts`
 
