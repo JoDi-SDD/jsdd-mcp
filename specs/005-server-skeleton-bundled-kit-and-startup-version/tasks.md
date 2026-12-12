@@ -27,7 +27,7 @@
   - files: `scripts/inspector-gate.mjs`
   - check: `npm run gate:inspector`
 
-- [ ] **T6** [P] Add the legacy elicitation fixtures and check script → AC-8
+- [x] **T6** [P] Add the legacy elicitation fixtures and check script → AC-8
   - files: `fixtures/elicit-server.ts`, `fixtures/no-elicit-server.ts`, `scripts/check-legacy-elicitation.mjs`
   - check: `npm run check:elicitation`
 
