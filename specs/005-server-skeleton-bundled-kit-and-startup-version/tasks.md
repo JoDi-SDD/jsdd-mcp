@@ -23,7 +23,7 @@
   - Adds the decoy step from the plan's "Packaged run". `test/check-package.test.ts` is unchanged and keeps proving the version-mismatch failure.
   - check: `npm run check:package`
 
-- [ ] **T5** [P] Add the Inspector gate script → AC-7
+- [x] **T5** [P] Add the Inspector gate script → AC-7
   - files: `scripts/inspector-gate.mjs`
   - check: `npm run gate:inspector`
 
