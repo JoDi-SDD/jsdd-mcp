@@ -3,7 +3,7 @@
 **Round:** 2 · **Date:** 2026-12-12 · **Git range:** origin/main..HEAD (amendment A1: c1f8824..5f68417)
 **Outcome:** gaps found
 **Decision:** approved (JoDi27, 2026-12-12)
-**Planned as:**
+**Planned as:** A2 in plan.md
 
 ## Acceptance criteria
 

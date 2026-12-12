@@ -179,7 +179,7 @@ A new `inspector` job (ubuntu-latest, macos-latest and windows-latest, Node 26, 
 | --- | --- | --- |
 | T7 (A1/G1) | The CI `inspector` job has no separate `npm run build` step. | `gate:inspector`, `check:elicitation` and `test:inspector` each run `npm run build` first (T1's `package.json` scripts), so a separate step would only build twice. |
 | T1 (A1/G3) | `runJsdd` takes `(bash, kit, args)`, not `(args)`. | `checkKit` already found `bash` and the kit folder; passing them keeps `runJsdd` free of lookups and lets later tools reuse what startup found. `src/kit.ts` is still the only module that runs `bin/jsdd`. |
-| T8 (A1/G4) | The nested run of `test/kit-startup.test.ts` drops `NODE_TEST_CONTEXT` from its environment, uses `--test-reporter=spec`, and asserts `ℹ pass 10` in its output. | The outer test runner sets `NODE_TEST_CONTEXT`, and with it the nested `node --test` skipped its tests and still exited 0, so the first version of the check passed without running them. The fixed reporter keeps the count line the same on every Node line. Checked: without `after(cleanup)` the test now fails with "temp folder left empty". |
+| T8 (A1/G4) | The nested run of `test/kit-startup.test.ts` drops `NODE_TEST_CONTEXT` from its environment, uses `--test-reporter=spec`, and asserts `ℹ pass 10` in its output (changed in A2: at least one test passed, and no test failed, skipped or todo; see A2-2). | The outer test runner sets `NODE_TEST_CONTEXT`, and with it the nested `node --test` skipped its tests and still exited 0, so the first version of the check passed without running them. The fixed reporter keeps the count line the same on every Node line. Checked: without `after(cleanup)` the test now fails with "temp folder left empty". |
 
 ## Amendments
 
@@ -223,3 +223,35 @@ Source: verify-report.md round 1, approved by JoDi27, 2026-12-12.
 
 - **Following the link.** The helper unlinks the copy's `node_modules` link before removing the copy, so how `rmSync` treats links in Node 22, 24 or 26 doesn't matter. The test asserts a file inside the repository's `node_modules` survives, on all three OSes in CI.
 - **Windows file locks.** `rmSync` retries; a folder that still can't be removed is reported, not thrown, so the suite stays green and the leak is visible in the log.
+
+### A2 · Verify round 2 (2026-12-12)
+
+Source: verify-report.md round 2, approved by JoDi27, 2026-12-12.
+
+| Gap | Action | Became |
+| --- | --- | --- |
+| G5 | Fix the code (option a): `test/kit.test.ts` removes its temp folders | T9 |
+
+#### Decisions
+
+| # | Decision | Alternatives | Why |
+| --- | --- | --- | --- |
+| A2-1 | G5: fix the tests (a) | BACKLOG.md (b) | Chosen by JoDi27. The file is this spec's work, and the pattern from A1 is already built. |
+| A2-2 | The child-run check covers both test files with one helper, and asserts at least one test passed and none failed, instead of an exact count | an exact count per file | An exact count breaks every time a test is added. "Passed at least one, failed none" still catches a nested run that skips its tests, which is the hole the T8 Deviation records. |
+
+#### Design
+
+- **`test/kit.test.ts`** makes its bundle and pin folders with `tempDir` from `test/helpers/package-copy.ts` (the `jsdd-kit-` and `jsdd-pin-` prefixes stay), and registers `after(cleanup)`. The `no-such-kit-folder` path is never created, so it needs nothing.
+- **`test/package-copy.test.ts`**: the child-run test becomes a helper, `runLeavesTempEmpty(file)`, used once for `test/kit-startup.test.ts` and once for `test/kit.test.ts`. Each run has its own fresh `TMPDIR`/`TEMP`/`TMP`, no `NODE_TEST_CONTEXT`, and `--test-reporter=spec`. It asserts exit 0, `ℹ pass N` with N ≥ 1 (matched as `/ℹ pass [1-9]\d*\b/`, so `pass 0` fails), `ℹ fail 0`, `ℹ skipped 0` and `ℹ todo 0`, an empty temp folder, and that the marker file in the repository's `node_modules` survives (changed in A2: the exact `pass 10` is gone).
+
+#### Test strategy
+
+| Acceptance criterion | Verified by |
+| --- | --- |
+| AC-4, AC-5, AC-6 | `test/kit.test.ts`, unchanged in what it asserts; it now cleans up after itself. Regression guard. |
+| (G5) | `test/package-copy.test.ts`: a child run of `test/kit.test.ts` leaves its temp folder empty. T9's test-first step shows it failing before the fix. |
+
+#### Risks
+
+- None new. Folder removal goes through the A1 helper, whose Windows behavior CI covers.
+
