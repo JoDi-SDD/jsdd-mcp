@@ -13,7 +13,7 @@
   - Tests first: every case in the plan's "Startup tests" table. Each failing case asserts exit 1, empty stdout, and its stderr text.
   - check: `npm run test:file -- test/kit-startup.test.ts`
 
-- [ ] **T3** Assert the server writes only protocol messages to stdout → AC-2
+- [x] **T3** Assert the server writes only protocol messages to stdout → AC-2
   - files: `test/server.test.ts`
   - The test spawns the server and gives the client a line-splitting transport over the child's streams, as the plan's "Stdout purity" says. This guards against regressions; today's code passes it.
   - check: `npm run test:file -- test/server.test.ts`
