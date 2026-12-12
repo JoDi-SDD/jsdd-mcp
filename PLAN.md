@@ -60,8 +60,10 @@ Milestone 1 client checks (specs/003-client-support, DEC-16):
 - Codex interactive: form elicitation surfaces with the default `on-request` policy and with `mcp_elicitations=true`; URL mode tried.
 - Codex `codex exec` with `default_tools_approval_mode="auto"`: status, claim and tick work, and an elicitation is recorded as declined or cancelled; decides whether a headless Codex run can join CI.
 
-- [ ] Server skeleton, bundled kit, and startup version check. · FR-KIT
-  - Inspector CI gate on both protocol eras (`legacy` and `modern`): `skills/list --verify --require-digests` and `tools/list --strict` against the skeleton server; and a 2025-11-25 client still gets elicitation through the SDK shim (Inspector in `legacy` era) (specs/003-client-support, DEC-16).
+- [ ] Server skeleton, bundled kit, and startup version check. · FR-KIT · [005](specs/005-server-skeleton-bundled-kit-and-startup-version/spec.md)
+  - Inspector CI gate on both protocol eras (`legacy` and `modern`): `tools/list --strict` against the skeleton server; and a 2025-11-25 client still gets elicitation through the SDK shim (Inspector in `legacy` era, on a fixture server) (specs/003-client-support, DEC-16).
 - [ ] Skills served from the bundled kit (kit requests #51–#53, delivered in the pinned kit). · FR-SKL, NFR-SEC-01
+  - Adds `skills/list --verify --require-digests` on both eras to the Inspector gate from spec 005.
 - [ ] Status and coverage tools. · FR-STAT
 - [ ] Atomic claims and enforced ticking. · FR-WORK-01, FR-WORK-02, FR-WORK-03, NFR-STATE-01
+- [ ] Milestone 1 client checks: the three checks listed above, once the status, claim and tick tools exist.
