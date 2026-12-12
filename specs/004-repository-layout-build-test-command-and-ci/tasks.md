@@ -22,7 +22,7 @@
   - check: `node scripts/check-package.mjs`
   - notes: its test runs it with `--pin` naming a different version and expects exit 1.
 
-- [ ] **T5** [P] Skill verifier on the bundled skills → AC-7
+- [x] **T5** [P] Skill verifier on the bundled skills → AC-7
   - files: `fixtures/skills-server.ts`, `scripts/verify-skills.mjs`
   - check: `npm run verify:skills`
 
