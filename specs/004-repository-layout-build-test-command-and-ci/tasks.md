@@ -12,7 +12,7 @@
   - check: `node --test test/fetch-kit.test.ts`
   - notes: tests serve a tarball they build from a local `node:http` server; fake version `0.0.0-test`. Cases: unpacks; checksum mismatch over an existing `<out>` leaves none; 404 leaves none and names URL and status; matching `.pin-sha256` makes no request.
 
-- [ ] **T3** Empty server answering every supported protocol revision → AC-4
+- [x] **T3** Empty server answering every supported protocol revision → AC-4
   - files: `src/server.ts`, `test/server.test.ts`
   - check: `npm run test:file -- test/server.test.ts`
   - notes: also run `npm test` once on Node 22 and confirm the reporter counts more than zero tests.

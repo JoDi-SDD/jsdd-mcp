@@ -204,4 +204,8 @@ R5 requires every OS to block merging. Only `ci-ok` is a required check on `main
 
 ## Deviations
 
+| Task | Change | Why |
+| --- | --- | --- |
+| T3 | The test reads the 2025-era revisions from the SDK's `SUPPORTED_PROTOCOL_VERSIONS` but names `2026-07-28` explicitly. Exit code 0 is checked by spawning the server directly and closing its stdin, not through the client transport. | SDK 2.5.0 exports no list of 2026-era revisions. The client transport owns the child process and does not expose its exit code. |
+
 ## Amendments
