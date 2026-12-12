@@ -1,0 +1,41 @@
+{
+  "name": "jsdd-mcp",
+  "version": "0.0.0",
+  "description": "MCP server for the JoDi-SDD spec-driven development kit",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JoDi-SDD/jsdd-mcp.git"
+  },
+  "bin": {
+    "jsdd-mcp": "dist/server.js"
+  },
+  "files": [
+    "dist",
+    "kit"
+  ],
+  "engines": {
+    "node": "^22.18.0 || ^24.12.0 || ^26.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/fetch-kit.mjs && tsc",
+    "test": "npm run build && node --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "test:file": "npm run build && node --test",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "check:kit": "node scripts/check-kit-contents.mjs && node scripts/check-kit-version-source.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:package": "node scripts/check-package.mjs",
+    "verify:skills": "node scripts/verify-skills.mjs",
+    "check:node-lines": "node scripts/check-node-lines.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "22.20.8",
+    "typescript": "7.0.2"
+  }
+}

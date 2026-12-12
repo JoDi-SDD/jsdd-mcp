@@ -213,7 +213,7 @@ Sources:
 
 <!-- New specs, BACKLOG items, experiments, or open questions this spike created. -->
 
-Doc changes the decisions need (applied 2026-12-12 with DEC-14 to DEC-18):
+Doc changes the decisions need (applied 2026-12-12 with DEC-15 to DEC-19):
 
 - docs/intent.md success criterion 2: relax "full flow in two or more clients other than Claude Code" to the full flow in VS Code Copilot plus tools and form Elicitation in Codex.
 - docs/requirements.md: FR-LONG-01 drops "as a Task" for v1 (Task mode to the backlog); FR-SPEC-02 and FR-WORK-05 add the refusal when the client can't elicit; a new requirement for the MCP Registry entry and the documented allowlist entry.
@@ -221,7 +221,7 @@ Doc changes the decisions need (applied 2026-12-12 with DEC-14 to DEC-18):
 - BACKLOG.md: skills as MCP prompts for clients without the Skills extension; Task mode for FR-LONG; re-check client support when Codex or others ship MCP Skills.
 
 
-Things to try (from research). Placed 2026-12-12, agreed with the owner: the Inspector CI gate and the legacy elicitation-shim check are checks in the PLAN.md foundations item; the `mcpdo` form and URL elicitation script, Codex interactive and `codex exec` are Milestone 1 client checks in PLAN.md; the VS Code Copilot Free check (which absorbs the VS Code 1.147+ item) and the Claude Code interactive check are BACKLOG.md "Next" items. Dropped: the Gemini variant of the tools-only run (Codex covers it), fast-agent or mcpc as a CI Skills client (DEC-15), and the Tasks half of the `mcpdo` script (DEC-17).
+Things to try (from research). Placed 2026-12-12, agreed with the owner: the Inspector CI gate and the legacy elicitation-shim check are checks under the PLAN.md Phase 1 server skeleton item (the foundations item closed with spec 004); the `mcpdo` form and URL elicitation script, Codex interactive and `codex exec` are Milestone 1 client checks in PLAN.md; the VS Code Copilot Free check (which absorbs the VS Code 1.147+ item) and the Claude Code interactive check are BACKLOG.md "Next" items. Dropped: the Gemini variant of the tools-only run (Codex covers it), fast-agent or mcpc as a CI Skills client (DEC-16), and the Tasks half of the `mcpdo` script (DEC-18).
 
 
 - Inspector CI gate: `skills/list --verify --require-digests` and `tools/list --strict` on both `legacy` and `modern` eras against the skeleton server (~2 h; extends the planned foundations check).
@@ -245,5 +245,5 @@ Things to try (from research). Placed 2026-12-12, agreed with the owner: the Ins
 - 2026-12-12 Q12–Q15 answered; corrected the Claude plan assumption.
 - 2026-12-12 Q6–Q9 answered.
 - 2026-12-12 Q5, Q11 answered; G1 answered; recommendation drafted.
-- 2026-12-12 Recommendation agreed; written as DEC-14 to DEC-18; intent, requirements, PLAN.md and BACKLOG.md updated.
-- 2026-12-12 Verified and closed: every question answered and logged, DEC-14 to DEC-18 recorded, ND-02 ticked, follow-ups placed in PLAN.md and BACKLOG.md.
+- 2026-12-12 Recommendation agreed; written as DEC-15 to DEC-19; intent, requirements, PLAN.md and BACKLOG.md updated.
+- 2026-12-12 Verified and closed: every question answered and logged, DEC-15 to DEC-19 recorded, ND-02 ticked, follow-ups placed in PLAN.md and BACKLOG.md.

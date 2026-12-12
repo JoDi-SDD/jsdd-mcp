@@ -40,10 +40,9 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
   - [#51](https://github.com/JoDi-SDD/JoDi-SDD/issues/51) Ship helper-agent prompts inside `skills/`
   - [#52](https://github.com/JoDi-SDD/JoDi-SDD/issues/52) Make every skill pass the Agent Skills validator
   - [#53](https://github.com/JoDi-SDD/JoDi-SDD/issues/53) Client-neutral wording in skill text
-- [ ] Repository layout, build, test command, and CI (TypeScript, DEC-12; npm package with the pinned kit, DEC-13). · NFR-PORT-01
-  - Windows with Git Bash: a Windows CI job here, required before 1.0 (specs/002-language-and-sdk Q10).
+- [x] Repository layout, build, test command, and CI (TypeScript, DEC-12; npm package with the pinned kit, DEC-13). · NFR-PORT-01 · [004](specs/004-repository-layout-build-test-command-and-ci/spec.md)
+  - Windows with Git Bash: a Windows CI job here, required to merge from the start (spec 004, ahead of specs/002-language-and-sdk Q10's "before 1.0").
   - Checks to include: `npm pack` with the bundled kit, installed, still runs `bash <bundle>/bin/jsdd version --json`; a minimal `loadSkills` server on the bundled `skills/` passes MCP Inspector's skill verifier.
-  - Inspector CI gate on both protocol eras (`legacy` and `modern`): `skills/list --verify --require-digests` and `tools/list --strict` against the skeleton server; and a 2025-11-25 client still gets elicitation through the SDK shim (Inspector in `legacy` era) (specs/003-client-support, DEC-15).
 
 ### Exit criteria
 
@@ -53,15 +52,16 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
 
 ## Phase 1: MVP
 
-Milestone 1: prove the enforcement idea. Tested with MCP Inspector and Codex CLI (DEC-14).
+Milestone 1: prove the enforcement idea. Tested with MCP Inspector and Codex CLI (DEC-15).
 
-Milestone 1 client checks (specs/003-client-support, DEC-15):
+Milestone 1 client checks (specs/003-client-support, DEC-16):
 
 - An `mcpdo` script for a form and a URL elicitation round trip, run in CI.
 - Codex interactive: form elicitation surfaces with the default `on-request` policy and with `mcp_elicitations=true`; URL mode tried.
 - Codex `codex exec` with `default_tools_approval_mode="auto"`: status, claim and tick work, and an elicitation is recorded as declined or cancelled; decides whether a headless Codex run can join CI.
 
 - [ ] Server skeleton, bundled kit, and startup version check. · FR-KIT
+  - Inspector CI gate on both protocol eras (`legacy` and `modern`): `skills/list --verify --require-digests` and `tools/list --strict` against the skeleton server; and a 2025-11-25 client still gets elicitation through the SDK shim (Inspector in `legacy` era) (specs/003-client-support, DEC-16).
 - [ ] Skills served from the bundled kit (kit requests #51–#53, delivered in the pinned kit). · FR-SKL, NFR-SEC-01
 - [ ] Status and coverage tools. · FR-STAT
 - [ ] Atomic claims and enforced ticking. · FR-WORK-01, FR-WORK-02, FR-WORK-03, NFR-STATE-01

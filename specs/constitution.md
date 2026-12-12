@@ -24,7 +24,7 @@ The non-negotiable rules every spec and plan is checked against. Each plan has a
 
 What the kit's skills and the reviewer need to know about this project.
 
-- **Test command:** TBD. It depends on the language (ND-01); the foundations spec sets it once the language spike settles that.
+- **Test command:** `npm test` (builds, then runs every `test/**/*.test.ts` with Node's test runner). Run `npm ci` once first. Set by specs/004-repository-layout-build-test-command-and-ci.
 
 ### Architecture checklist
 
