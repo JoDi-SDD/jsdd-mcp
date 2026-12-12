@@ -19,7 +19,7 @@ before(async () => {
   // A tiny kit-shaped tree, packed with the system tar, served from a local HTTP server.
   const tree = join(work, 'tree');
   for (const d of ['skills/demo', 'bin', 'templates', 'starters']) mkdirSync(join(tree, d), { recursive: true });
-  writeFileSync(join(tree, 'bin', 'jsdd'), '#!/usr/bin/env bash\necho 0.0.0-test\n');
+  writeFileSync(join(tree, 'bin', 'jsdd'), '#!/usr/bin/env bash\necho 0.0.0-test\n'); // kit-version-check: allow
   writeFileSync(join(tree, 'skills', 'demo', 'SKILL.md'), '---\nname: demo\ndescription: test\n---\n');
   writeFileSync(join(tree, 'templates', 'spec.md'), '# t\n');
   writeFileSync(join(tree, 'starters', 'PLAN.md'), '# p\n');

@@ -26,7 +26,7 @@
   - files: `fixtures/skills-server.ts`, `scripts/verify-skills.mjs`
   - check: `npm run verify:skills`
 
-- [ ] **T6** [P] Kit contents and single-source version checks → AC-2, AC-9
+- [x] **T6** [P] Kit contents and single-source version checks → AC-2, AC-9
   - files: `scripts/check-kit-contents.mjs`, `scripts/check-kit-version-source.mjs`
   - check: `node scripts/check-kit-contents.mjs`
 
