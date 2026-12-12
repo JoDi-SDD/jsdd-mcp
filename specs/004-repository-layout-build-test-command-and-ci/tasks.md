@@ -30,7 +30,7 @@
   - files: `scripts/check-kit-contents.mjs`, `scripts/check-kit-version-source.mjs`
   - check: `node scripts/check-kit-contents.mjs`
 
-- [ ] **T7** CI workflow on macOS, Linux, and Windows with Git Bash → AC-1, AC-5, AC-8
+- [x] **T7** CI workflow on macOS, Linux, and Windows with Git Bash → AC-1, AC-5, AC-8
   - files: `.github/workflows/ci.yml`, `scripts/check-node-lines.mjs`
   - check: `node scripts/check-node-lines.mjs`
   - notes: jobs `test`, `package`, `skills`, and the aggregate `ci-ok`, as in the plan.
