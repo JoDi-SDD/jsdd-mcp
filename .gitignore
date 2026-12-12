@@ -1,3 +1,8 @@
 .DS_Store
 .claude/worktrees/
 .claude/settings.local.json
+node_modules/
+dist/
+kit/
+kit.tmp/
+*.tgz

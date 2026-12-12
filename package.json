@@ -1,0 +1,39 @@
+{
+  "name": "jsdd-mcp",
+  "version": "0.0.0",
+  "description": "MCP server for the JoDi-SDD spec-driven development kit",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JoDi-SDD/jsdd-mcp.git"
+  },
+  "bin": {
+    "jsdd-mcp": "dist/server.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": "^22.18.0 || ^24.12.0 || ^26.0.0"
+  },
+  "scripts": {
+    "build": "node -e \"process.exit(1)\"",
+    "test": "npm run build && node --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "test:file": "npm run build && node --test",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "check:kit": "node -e \"process.exit(1)\"",
+    "check:docs": "node -e \"process.exit(1)\"",
+    "check:package": "node -e \"process.exit(1)\"",
+    "verify:skills": "node -e \"process.exit(1)\"",
+    "check:node-lines": "node -e \"process.exit(1)\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "22.20.8",
+    "typescript": "7.0.2"
+  }
+}

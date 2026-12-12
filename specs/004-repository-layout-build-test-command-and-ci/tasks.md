@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [ ] **T1** Scaffold the package, toolchain, and every npm script → AC-1
+- [x] **T1** Scaffold the package, toolchain, and every npm script → AC-1
   - files: `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.test.json`, `.gitignore`, `src/server.ts` (stub that only exports its name)
   - check: `npm run typecheck`
   - notes: exact pins from the plan's Versions table. Add every script from the plan's Scripts table now, with `node -e "process.exit(1)"` placeholders where the target doesn't exist yet, so later tasks don't touch `package.json` (except T4's `files` and `prepack`). `.gitignore` adds `kit/`, `kit.tmp/`, `dist/`, `node_modules/`, `*.tgz`.
