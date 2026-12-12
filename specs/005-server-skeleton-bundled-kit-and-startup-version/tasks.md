@@ -8,7 +8,7 @@
   - `package.json`: `files` adds `kit-pin.json`; scripts `gate:inspector` (`npm run build && node scripts/inspector-gate.mjs`), `check:elicitation` (`npm run build && node scripts/check-legacy-elicitation.mjs`), `test:inspector` (`npm run build && node --test test/inspector.check.ts`). They name scripts that later tasks create, and nothing runs them before T7 adds the CI job, so T5 to T7 never touch `package.json`.
   - check: `npm run test:file -- test/kit.test.ts`
 
-- [ ] **T2** Run the startup check before serving, with startup tests on a copied package → AC-1, AC-3, AC-4, AC-5, AC-6
+- [x] **T2** Run the startup check before serving, with startup tests on a copied package → AC-1, AC-3, AC-4, AC-5, AC-6
   - files: `src/server.ts`, `test/helpers/package-copy.ts`, `test/kit-startup.test.ts`
   - Tests first: every case in the plan's "Startup tests" table. Each failing case asserts exit 1, empty stdout, and its stderr text.
   - check: `npm run test:file -- test/kit-startup.test.ts`
