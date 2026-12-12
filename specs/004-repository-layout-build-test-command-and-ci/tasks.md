@@ -17,10 +17,10 @@
   - check: `npm run test:file -- test/server.test.ts`
   - notes: also run `npm test` once on Node 22 and confirm the reporter counts more than zero tests.
 
-- [ ] **T4** Packaging check: pack, install, run the bundled `bin/jsdd` → AC-6
+- [x] **T4** Pack, install, and run the bundled `bin/jsdd` → AC-6
   - files: `scripts/check-package.mjs`, `test/check-package.test.ts`, `package.json` (`files`, `prepack` only)
-  - check: `npm run check:package`
-  - notes: `test/check-package.test.ts` runs it with `--pin` naming a different version and expects exit 1.
+  - check: `node scripts/check-package.mjs`
+  - notes: its test runs it with `--pin` naming a different version and expects exit 1.
 
 - [ ] **T5** [P] Skill verifier on the bundled skills → AC-7
   - files: `fixtures/skills-server.ts`, `scripts/verify-skills.mjs`
@@ -28,11 +28,11 @@
 
 - [ ] **T6** [P] Kit contents and single-source version checks → AC-2, AC-9
   - files: `scripts/check-kit-contents.mjs`, `scripts/check-kit-version-source.mjs`
-  - check: `npm run check:kit`
+  - check: `node scripts/check-kit-contents.mjs`
 
 - [ ] **T7** CI workflow on macOS, Linux, and Windows with Git Bash → AC-1, AC-5, AC-8
   - files: `.github/workflows/ci.yml`, `scripts/check-node-lines.mjs`
-  - check: `npm run check:node-lines`
+  - check: `node scripts/check-node-lines.mjs`
   - notes: jobs `test`, `package`, `skills`, and the aggregate `ci-ok`, as in the plan.
 
 - [ ] **T8** Make `ci-ok` required on `main` → AC-5
@@ -41,7 +41,7 @@
 
 - [ ] **T9** Developer docs and the test command → AC-1, AC-10
   - files: `README.md` ("Develop": requirements Node 22.18+, bash, jq, Git Bash on Windows; build and test commands), `specs/constitution.md` (Test command: `npm test`), `CHANGELOG.md`, `scripts/check-docs.mjs`
-  - check: `npm run check:docs`
+  - check: `node scripts/check-docs.mjs`
 
 ## Evidence
 
