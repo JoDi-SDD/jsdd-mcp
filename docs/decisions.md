@@ -19,13 +19,13 @@ The register of decisions. Settled choices get a `DEC-nn` row; open ones keep th
 | DEC-11 | Bundle contents | The server bundles `skills/`, `bin/jsdd`, `templates/` and `starters/` from the pinned kit release. FR-KIT-01 is amended to match. | bin/jsdd needs templates/ and starters/ for `new` and `init`, and this keeps one copy. (specs/001-kit-surface) | 2026-11-27 |
 | DEC-12 | Language and runtime | TypeScript on Node.js, with the official TypeScript MCP SDK v2 (`@modelcontextprotocol/server`). Released SDK versions only, pinned exactly; experimental APIs are allowed under that pin. | The owner prefers to maintain TypeScript. SDK 2.4.0 already ships Skills and form and URL Elicitation; Python's Skills is unreleased. Tasks are incomplete in both SDKs and are revisited when FR-LONG is planned. A documented Node requirement is acceptable. Settles ND-01. (specs/002-language-and-sdk) | 2026-11-27 |
 | DEC-13 | Shipping and bundling | npm, unscoped `jsdd-mcp`, installed with `npx jsdd-mcp`, published from GitHub Actions with trusted publishing. The repository holds only the pin (kit version and the sha256 of the kit's release tarball); a build script fetches and verifies the kit into a gitignored folder, and the npm package includes it. The server runs `bash <bundle>/bin/jsdd`. Until the kit attaches a tarball, the pin is the tag plus its commit SHA, fetched with git. | Kit releases attach no files and source archives have no stable checksum; an uploaded release file has a stable sha256. npm does not reliably keep the executable bit. Settles ND-03. (specs/002-language-and-sdk) | 2026-11-27 |
+| DEC-14 | Supported kit range | Exactly one kit version: the one in `kit-pin.json`. No other file states it; the build and the packaging check read it from there, and the Phase 1 startup check accepts only that version as reported by `bin/jsdd version --json`. Moving to a new kit release is a pin bump (DEC-03). | The server is tested only against the bundled kit it ships with, so a range would claim support nobody tested; one source of truth keeps the pin, the build, and the check from drifting. Settles ND-04. (specs/004-repository-layout-build-test-command-and-ci) | 2026-12-12 |
 
 ## Still open
 
 | ID | Decision | Options | Current leaning | Source |
 |---|---|---|---|---|
 | ND-02 | Which clients v1 is tested against | Clients that support Skills; any client with tools only | Decide from the client support matrix; if few support Skills, lead with tools. | docs/legacy/brief.md Q5 |
-| ND-04 | How the supported kit range is declared and checked | One pinned version, checked at startup against `bin/jsdd --json`; a range in package metadata | One pinned version. | docs/legacy/brief.md Q7 |
 | ND-05 | Where server releases are announced | Own Announce step to org Announcements; none until 1.0 | Own step, titled "JoDi-SDD MCP server vX.Y.Z". | docs/legacy/brief.md Q8 |
 
 ## Assumed

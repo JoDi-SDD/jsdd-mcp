@@ -40,8 +40,8 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
   - [#51](https://github.com/JoDi-SDD/JoDi-SDD/issues/51) Ship helper-agent prompts inside `skills/`
   - [#52](https://github.com/JoDi-SDD/JoDi-SDD/issues/52) Make every skill pass the Agent Skills validator
   - [#53](https://github.com/JoDi-SDD/JoDi-SDD/issues/53) Client-neutral wording in skill text
-- [ ] Repository layout, build, test command, and CI (TypeScript, DEC-12; npm package with the pinned kit, DEC-13). · NFR-PORT-01
-  - Windows with Git Bash: a Windows CI job here, required before 1.0 (specs/002-language-and-sdk Q10).
+- [x] Repository layout, build, test command, and CI (TypeScript, DEC-12; npm package with the pinned kit, DEC-13). · NFR-PORT-01 · [004](specs/004-repository-layout-build-test-command-and-ci/spec.md)
+  - Windows with Git Bash: a Windows CI job here, required to merge from the start (spec 004, ahead of specs/002-language-and-sdk Q10's "before 1.0").
   - Checks to include: `npm pack` with the bundled kit, installed, still runs `bash <bundle>/bin/jsdd version --json`; a minimal `loadSkills` server on the bundled `skills/` passes MCP Inspector's skill verifier.
 
 ### Exit criteria

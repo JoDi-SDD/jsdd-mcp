@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+// R1 and R10: the README documents the build and test commands, and the constitution names
+// the test command.
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (f) => readFileSync(join(root, f), 'utf8');
+const problems = [];
+
+const constitution = read('specs/constitution.md').match(/^- \*\*Test command:\*\*(.*)$/m)?.[1] ?? '';
+if (!constitution.includes('`npm test`')) problems.push('specs/constitution.md "Test command" does not name `npm test`');
+const scripts = JSON.parse(read('package.json')).scripts ?? {};
+if (!scripts.test || !scripts.build) problems.push('package.json lacks a build or test script');
+const readme = read('README.md');
+for (const cmd of ['npm ci', 'npm run build', 'npm test']) {
+  if (!readme.includes(cmd)) problems.push(`README.md does not document \`${cmd}\``);
+}
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+console.log('README and constitution document the build and test commands');
