@@ -9,7 +9,7 @@ One line per open decision: its `ND-nn`, a one-line summary, and a suggested def
 - [x] **ND-01 Language and runtime.** Suggested: Python, unless the TypeScript SDK supports Skills and Tasks clearly better. Settled as DEC-12 (TypeScript) by [002 Language and SDK](specs/002-language-and-sdk/spec.md).
 - [ ] **ND-02 Which clients v1 is tested against.** Suggested: the clients that support Skills plus one tools-only client. Settled by the Client support spike.
 - [x] **ND-03 How the server ships and bundles the kit.** Suggested: PyPI with `uvx jsdd-mcp`, the build fetching the pinned kit tag. Settled as DEC-13 (npm, `npx jsdd-mcp`, pinned kit tarball sha256) by [002 Language and SDK](specs/002-language-and-sdk/spec.md).
-- [ ] **ND-04 How the supported kit range is declared.** Suggested: one pinned kit version, checked at startup against `bin/jsdd --json`. Settle in the foundations spec; it can build on `jsdd version --json` (DEC-09) and the DEC-13 pin in `kit-pin.json` (kit v0.12.2 plus tarball sha256).
+- [x] **ND-04 How the supported kit range is declared.** Suggested: one pinned kit version, checked at startup against `bin/jsdd --json`. Settled as DEC-14 (one version, the one in `kit-pin.json`) by [004 Repository layout, build, test command, and CI](specs/004-repository-layout-build-test-command-and-ci/spec.md).
 - [ ] **ND-05 Where server releases are announced.** Suggested: its own Announce step posting "JoDi-SDD MCP server vX.Y.Z" to org Announcements. Settle before the first release.
 - [x] **ND-06 Claim store.** Suggested: whatever `bin/jsdd` uses today. Settled as DEC-08 by [001 Kit surface](specs/001-kit-surface/spec.md).
 
@@ -46,4 +46,5 @@ Settles ND-02. Depends on nothing.
 - Spec, plan, decision, and scaffold tools, with Elicitation for approvals. · FR-SPEC
 - `run_verification` as a Task. · FR-LONG-01
 - Release own claims on stdin close; `run_spec_to_pr`. · FR-WORK-06, FR-LONG-02
+- Scheduled CI job that fails when a supported Node.js line reaches end of life or a new LTS line starts (`npm run check:node-lines`), so the matrix and `engines` follow R8 of specs/004 without waiting for a verify.
 - `.mcpb` bundle for one-click install (DEC-13 follow-up, specs/002-language-and-sdk Q9).
