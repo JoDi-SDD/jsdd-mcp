@@ -48,13 +48,13 @@
 
 | Acceptance criterion | Result | Evidence (test, command output, manual check) |
 | --- | --- | --- |
-| AC-1 | | |
-| AC-2 | | |
-| AC-3 | | |
-| AC-4 | | |
-| AC-5 | | |
-| AC-6 | | |
-| AC-7 | | |
-| AC-8 | | |
-| AC-9 | | |
-| AC-10 | | |
+| AC-1 | pass | CI run 49029304918 (574598f) and 49029703890 (df36e64), all 14 jobs green: every `test` leg on macOS and Linux runs from a fresh checkout `npm ci`, `npm test`. Local fresh clone 2026-12-12: `npm ci`, `npm run build`, `npm test` → 12 pass. |
+| AC-2 | pass | `test/fetch-kit.test.ts` "unpacks the bundle named by the pin"; `npm run check:kit` → "kit/ holds the bundle of kit 0.12.2" (includes `git check-ignore kit`); CI step "Build leaves the working tree clean" green; fresh clone `git status --porcelain` empty. |
+| AC-3 | pass | `test/fetch-kit.test.ts` "refuses a checksum mismatch and leaves no bundle, even an old one" and "fails on an HTTP error…" pass. |
+| AC-4 | pass | `test/server.test.ts`: 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05, 2024-10-07 (legacy) and 2026-07-28 (modern) answer with name and version; "exits with code 0 when stdin closes" (Deviation T3). |
+| AC-5 | pass | CI run 49029304918 (574598f) and 49029703890 (df36e64), all 14 jobs green: test ×9, package ×3 on macOS, Linux, Windows (Git Bash), skills, ci-ok. Ruleset 29382608 "main: require ci-ok" active on the default branch; `gh api repos/JoDi-SDD/jsdd-mcp/rules/branches/main` lists `ci-ok` as the required status check. |
+| AC-6 | pass | `npm run check:package` → "installed package runs bundled bin/jsdd: kit 0.12.2"; `test/check-package.test.ts` proves exit 1 on a mismatching pin; `package` job green on all three OSes. |
+| AC-7 | pass | `npm run verify:skills` → "Verified 9 skills and 13 files: no conformance errors.", exit 0, with `--require-digests`; `skills` job green. |
+| AC-8 | pass | `npm run check:node-lines` → "engines and CI match the maintained LTS lines on 2026-12-12: 22, 24, 26". |
+| AC-9 | pass (weak proof, G1) | DEC-14 in docs/decisions.md, ND-04 gone from Still open, BACKLOG ND-04 ticked with link; `check-kit-version-source.mjs` passes and a grep for `0.12` in package.json, src, scripts, test, fixtures, .github finds nothing. The scanner misses `JSDD_VERSION=v0.12.2`-style lines (verify-report G1). |
+| AC-10 | pass | constitution Test command is `npm test`; `npm run check:docs` passes; `jsdd suite 004` → 12 pass. |
