@@ -44,6 +44,17 @@
   - files: `README.md` ("Develop": requirements Node 22.18+, bash, jq, Git Bash on Windows; build and test commands), `specs/constitution.md` (Test command: `npm test`), `CHANGELOG.md`, `scripts/check-docs.mjs`
   - check: `node scripts/check-docs.mjs`
 
+### A1 · Follow-up from verify round 1
+
+- [ ] **T10** Harden the kit-version scanner and test it → AC-9 (A1/G1)
+  - files: `scripts/check-kit-version-source.mjs`, `test/check-kit-version-source.test.ts`
+  - check: `npm run test:file -- test/check-kit-version-source.test.ts`
+
+- [ ] **T11** Remove the unused `serverName` export → AC-4 (A1/G4)
+  - files: `src/server.ts`
+  - check: `npm run test:file -- test/server.test.ts`
+  - notes: regression guard only; nothing used the export.
+
 ## Evidence
 
 | Acceptance criterion | Result | Evidence (test, command output, manual check) |

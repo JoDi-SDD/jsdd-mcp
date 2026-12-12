@@ -2,7 +2,7 @@
 id: 004
 title: "Repository layout, build, test command, and CI"
 type: feature
-status: approved
+status: in-progress
 phase: 0
 depends_on: []
 refs: ["PLAN.md Phase 0 Foundations: Repository layout, build, test command, and CI", "BACKLOG.md ND-04", "NFR-PORT-01"]
@@ -110,3 +110,5 @@ A maintainer bumps the kit pin to a new release and wants the build to refuse a 
 - 2026-12-12 Planned: plan.md and tasks.md (9 tasks); reviewed by sdd-reviewer, all findings applied.
 - 2026-12-12 Implementing (plan approved by JoDi27, by running /jsdd:implement).
 - 2026-12-12 Verification round 1 found gaps; fixes approved, see verify-report.md.
+- 2026-12-12 Amendment A1 planned for verification round 1 (T10, T11, and Deviations A1/G2-G4).
+- 2026-12-12 Amendment A1 reviewed (sdd-reviewer, findings applied); implementing (approved by JoDi27, "Plan and fix").

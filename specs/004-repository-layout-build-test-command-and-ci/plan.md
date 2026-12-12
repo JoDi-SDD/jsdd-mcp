@@ -156,7 +156,7 @@ R5 requires every OS to block merging. Only `ci-ok` is a required check on `main
 | R4 | `src/server.ts` with `serveStdio`, both eras |
 | R5 | `ci.yml` `test` job on three OSes; required checks on `main` |
 | R6 | `scripts/check-package.mjs`; `package` job |
-| R7 | `test/fixtures/skills-server.ts`, `scripts/verify-skills.mjs`; `skills` job |
+| R7 | `fixtures/skills-server.ts` (path corrected in A1), `scripts/verify-skills.mjs`; `skills` job |
 | R8 | `engines`; the `test` matrix; `check-node-lines.mjs` |
 | R9 | DEC-14; `check-kit-version-source.mjs` |
 | R10 | constitution "Project specifics" |
@@ -207,5 +207,50 @@ R5 requires every OS to block merging. Only `ci-ok` is a required check on `main
 | Task | Change | Why |
 | --- | --- | --- |
 | T3 | The test reads the 2025-era revisions from the SDK's `SUPPORTED_PROTOCOL_VERSIONS` but names `2026-07-28` explicitly. Exit code 0 is checked by spawning the server directly and closing its stdin, not through the client transport. | SDK 2.5.0 exports no list of 2026-era revisions. The client transport owns the child process and does not expose its exit code. |
+| T1 (A1/G2) | `tsconfig.test.json` covers `src`, `test`, and `fixtures`, not `scripts/`. | The scripts are plain `.mjs`. Running them in tests and CI proves them, and type-checking JS would need `allowJs` and `checkJs` for little gain. |
+| T2, T4 (A1/G3) | `fetch-kit.mjs` reads the whole download into memory, hashes it, then writes it into `kit.tmp/`, instead of streaming to a temp file. `check-package.mjs` writes a minimal `package.json` instead of running `npm init -y`. | The kit tarball is small, and the outcome (verify, then an atomic rename) is the same. Writing the file avoids one npm call per run. |
+| T1 (A1/G4) | `package.json` has a `bin` entry (`jsdd-mcp` → `dist/server.js`) and package metadata (`description`, `license`, `repository`). | DEC-13 ships as `npx jsdd-mcp`, which needs `bin`. Keeping it now avoids removing and re-adding it. No tested behavior changes. |
 
 ## Amendments
+
+### A1 · Verify round 1 (2026-12-12)
+
+Source: verify-report.md round 1, approved by JoDi27, 2026-12-12.
+
+| Gap | Action | Became |
+| --- | --- | --- |
+| G1 | Fix the code (option a): the kit-version scanner misses identifiers such as `JSDD_VERSION`, `KIT_VERSION`, `kitVersion` | T10 |
+| G2 | Record a Deviation (option a) | Deviations row A1/G2 |
+| G3 | Record Deviations, and correct the R7 coverage path | Deviations row A1/G3; Requirement coverage R7 corrected |
+| G4 | Record a Deviation keeping `bin` (option a), and remove the unused `serverName` export | Deviations row A1/G4; T11 |
+
+#### Decisions
+
+| # | Decision | Alternatives | Why |
+| --- | --- | --- | --- |
+| A1-1 | G1: fix the scanner and test it (a) | move to BACKLOG.md (b) | Chosen by JoDi27. The scanner is the only lasting guard for DEC-14. |
+| A1-2 | G2: Deviation (a) | type-check the `.mjs` scripts (b) | Chosen by JoDi27. |
+| A1-3 | G4: keep `bin`, drop the export (a) | remove both (b) | Chosen by JoDi27. `npx jsdd-mcp` (DEC-13) needs `bin`. |
+
+#### Design
+
+- **Scanner (changed in A1).** `check-kit-version-source.mjs` takes `--root <dir>` (default: the repository root). A line names the kit when it holds `kit` or `jsdd` (lower, Title, or UPPER case):
+  - at the start of a word or after `_` (`kit`, `KIT_VERSION`, `PINNED_KIT_VERSION`, `jsdd`),
+  - or as a camelCase part after a lowercase letter (`pinnedKitVersion`, `myJsdd`),
+  - followed by anything except `-mcp` (this package) or `-version-check` (the opt-out marker). So `kit-version`, `kit_version`, and `kitVersion` count.
+
+  The line is flagged when it also holds a semver, quoted or not, with or without `v`. A word that merely contains the letters (`toolkit`) doesn't count. A false hit such as `kitchen 1.2.3` takes the opt-out marker.
+- **Scanner test.** `test/check-kit-version-source.test.ts` writes a temp tree with a `kit-pin.json` and a `src/` file. It expects exit 1 for each of `JSDD_VERSION=v0.12.2`, `KIT_VERSION: 0.12.2`, `kit_version: 0.12.2`, `kit-version: 0.12.2`, `kitVersion = "0.12.2"`, `PINNED_KIT_VERSION=0.12.2`, `pinnedKitVersion = "0.12.2"`, and `jsdd 0.12.2`. It expects exit 0 for `"name": "jsdd-mcp", "version": "0.0.0"` on one line, for `toolkit 1.2.3`, and for a line carrying the opt-out marker.
+  - Each fixture line in the test source carries `// kit-version-check: allow` as a trailing comment on that source line, outside the string written to the temp file.
+  - The test also runs the scanner on the repository itself (no `--root`) and expects exit 0, so T10's check covers the repository scan.
+
+#### Test strategy
+
+| Acceptance criterion | Verified by |
+| --- | --- |
+| AC-9 | `test/check-kit-version-source.test.ts` (new): temp-tree cases plus the repository scan |
+| AC-4 | `test/server.test.ts` after T11. This is a regression guard only: it passes before and after the removal, since nothing used the export. Importing `dist/server.js` to assert it exports nothing would start the server on the test's stdin. |
+
+#### Risks
+
+- A looser match may flag a real line in this repository. The scanner already allows an opt-out marker, and T10's test runs the repository scan.
