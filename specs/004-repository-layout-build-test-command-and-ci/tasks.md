@@ -7,7 +7,7 @@
   - check: `npm run typecheck`
   - notes: exact pins from the plan's Versions table. Add every script from the plan's Scripts table now, with `node -e "process.exit(1)"` placeholders where the target doesn't exist yet, so later tasks don't touch `package.json` (except T4's `files` and `prepack`). `.gitignore` adds `kit/`, `kit.tmp/`, `dist/`, `node_modules/`, `*.tgz`.
 
-- [ ] **T2** Fetch and verify the pinned kit, test first → AC-2, AC-3
+- [x] **T2** Fetch and verify the pinned kit, test first → AC-2, AC-3
   - files: `scripts/fetch-kit.mjs`, `test/fetch-kit.test.ts`
   - check: `node --test test/fetch-kit.test.ts`
   - notes: tests serve a tarball they build from a local `node:http` server; fake version `0.0.0-test`. Cases: unpacks; checksum mismatch over an existing `<out>` leaves none; 404 leaves none and names URL and status; matching `.pin-sha256` makes no request.

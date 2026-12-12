@@ -18,7 +18,7 @@
     "node": "^22.18.0 || ^24.12.0 || ^26.0.0"
   },
   "scripts": {
-    "build": "node -e \"process.exit(1)\"",
+    "build": "node scripts/fetch-kit.mjs && tsc",
     "test": "npm run build && node --test --test-reporter=spec \"test/**/*.test.ts\"",
     "test:file": "npm run build && node --test",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
