@@ -52,7 +52,7 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
 
 ## Phase 1: MVP
 
-Milestone 1: prove the enforcement idea. Tested with MCP Inspector and from at least one client.
+Milestone 1: prove the enforcement idea. Tested with MCP Inspector and Codex CLI (DEC-14).
 
 - [ ] Server skeleton, bundled kit, and startup version check. · FR-KIT
 - [ ] Skills served from the bundled kit (kit requests #51–#53, delivered in the pinned kit). · FR-SKL, NFR-SEC-01

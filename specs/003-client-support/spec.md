@@ -206,14 +206,14 @@ Sources:
 
 ## Deliverables
 
-- [ ] Every goal question answered, and the recommendation agreed with the user
+- [x] Every goal question answered, and the recommendation agreed with the user
 - [ ] BACKLOG.md items settled by this spike updated
 
 ## Follow-ups
 
 <!-- New specs, BACKLOG items, experiments, or open questions this spike created. -->
 
-Doc changes the decisions need:
+Doc changes the decisions need (applied 2026-12-12 with DEC-14 to DEC-18):
 
 - docs/intent.md success criterion 2: relax "full flow in two or more clients other than Claude Code" to the full flow in VS Code Copilot plus tools and form Elicitation in Codex.
 - docs/requirements.md: FR-LONG-01 drops "as a Task" for v1 (Task mode to the backlog); FR-SPEC-02 and FR-WORK-05 add the refusal when the client can't elicit; a new requirement for the MCP Registry entry and the documented allowlist entry.
@@ -244,3 +244,4 @@ Things to try (from research; run now or leave for the foundations work):
 - 2026-12-12 Q12–Q15 answered; corrected the Claude plan assumption.
 - 2026-12-12 Q6–Q9 answered.
 - 2026-12-12 Q5, Q11 answered; G1 answered; recommendation drafted.
+- 2026-12-12 Recommendation agreed; written as DEC-14 to DEC-18; intent, requirements, PLAN.md and BACKLOG.md updated.

@@ -34,7 +34,7 @@ The kit works only in Claude Code: its rules (Claude can't tick its own boxes, c
 A year from now, in this order:
 
 1. **Enforcement proven.** In at least one client other than Claude Code, the model can't change SDD state except through checks the server runs.
-2. **Usable in two or more clients.** A team runs the full specify → plan → implement → verify flow through jsdd-mcp in at least two MCP clients other than Claude Code, with ticking and claiming enforced in the server.
+2. **Usable in two or more clients.** A team runs the full specify → plan → implement → verify flow through jsdd-mcp in VS Code with GitHub Copilot, and uses its tools and form Elicitation in Codex, with ticking and claiming enforced in the server (DEC-14). Changed 2026-12-12 from "the full flow in at least two clients other than Claude Code": only one such client serves MCP Skills today.
 3. **Parity with the plugin.** Every `/jsdd:` command has an MCP equivalent (hooks excepted), released and announced.
 
 ## Not now

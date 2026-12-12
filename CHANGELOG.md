@@ -10,4 +10,5 @@
 - Kit requests: CLAUDE.md boundary rule 3 now says to open one Kit request issue per need in the kit repository and link it from the plan.
 - Kit needs filed as kit requests JoDi-SDD/JoDi-SDD#42–#53. PLAN.md links them instead of describing kit releases, and DEC-09 is reworded so release grouping is the kit's call.
 - Docs describe the pinned-kit convention directly instead of pointing at another product.
+- Spike 003 Client support: test clients settled (DEC-14: Inspector and Codex for Milestone 1; Claude Code, VS Code Copilot and Codex for v1), client testing (DEC-15), behaviour without Skills or Elicitation (DEC-16), Task mode deferred (DEC-17), enterprise admin support (DEC-18). Success criterion 2, FR-WORK-05, FR-SPEC-02 and FR-LONG-01 amended; FR-DIST added.
 - Kit pinned at v0.12.2 in `kit-pin.json` (tag, release tarball and its sha256, DEC-13). It delivers kit requests JoDi-SDD/JoDi-SDD#42–#53; PLAN.md ticks both kit items.

@@ -7,7 +7,7 @@ Open questions, spikes, and work after the MVP. The roadmap is in [PLAN.md](PLAN
 One line per open decision: its `ND-nn`, a one-line summary, and a suggested default. The full row (options, leaning, source) lives in `docs/decisions.md` "Still open". When a spike or spec settles it, the row moves to "Decided" there as `DEC-nn`, and the item here is ticked with a link to the spike or spec.
 
 - [x] **ND-01 Language and runtime.** Suggested: Python, unless the TypeScript SDK supports Skills and Tasks clearly better. Settled as DEC-12 (TypeScript) by [002 Language and SDK](specs/002-language-and-sdk/spec.md).
-- [ ] **ND-02 Which clients v1 is tested against.** Suggested: the clients that support Skills plus one tools-only client. Settled by the Client support spike.
+- [x] **ND-02 Which clients v1 is tested against.** Suggested: the clients that support Skills plus one tools-only client. Settled as DEC-14 (Inspector and Codex for Milestone 1; Claude Code, VS Code Copilot and Codex for v1) by [003 Client support](specs/003-client-support/spec.md).
 - [x] **ND-03 How the server ships and bundles the kit.** Suggested: PyPI with `uvx jsdd-mcp`, the build fetching the pinned kit tag. Settled as DEC-13 (npm, `npx jsdd-mcp`, pinned kit tarball sha256) by [002 Language and SDK](specs/002-language-and-sdk/spec.md).
 - [ ] **ND-04 How the supported kit range is declared.** Suggested: one pinned kit version, checked at startup against `bin/jsdd --json`. Settle in the foundations spec; it can build on `jsdd version --json` (DEC-09) and the DEC-13 pin in `kit-pin.json` (kit v0.12.2 plus tarball sha256).
 - [ ] **ND-05 Where server releases are announced.** Suggested: its own Announce step posting "JoDi-SDD MCP server vX.Y.Z" to org Announcements. Settle before the first release.
@@ -44,6 +44,10 @@ Settles ND-02. Depends on nothing.
   - Start with a form elicitation round trip (`input_required`) against MCP Inspector (specs/002-language-and-sdk).
 - Resources under `jsdd://`. · FR-RES-01
 - Spec, plan, decision, and scaffold tools, with Elicitation for approvals. · FR-SPEC
-- `run_verification` as a Task. · FR-LONG-01
+- `run_verification` (synchronous in v1, DEC-17). · FR-LONG-01
+- Task mode for long runs (`run_verification`, `run_spec_to_pr`), once counted clients drive Tasks and the SDK's server side is complete (DEC-17).
+- Skills as MCP prompts for clients without the Skills extension (DEC-16).
+- Re-check client support when Codex or other clients ship MCP Skills, or VS Code makes them stable (DEC-14).
+- MCP Registry entry and the documented enterprise allowlist entry (DEC-18). · FR-DIST
 - Release own claims on stdin close; `run_spec_to_pr`. · FR-WORK-06, FR-LONG-02
 - `.mcpb` bundle for one-click install (DEC-13 follow-up, specs/002-language-and-sdk Q9).

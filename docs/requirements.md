@@ -36,7 +36,7 @@
 | FR-WORK-02 | Claims made through the server and claims made with `bin/jsdd` directly are visible to each other. | docs/legacy/brief.md FR-5 | M |
 | FR-WORK-03 | `tick_task` succeeds only when the task's check passes, and otherwise returns the failing check's output. | docs/legacy/brief.md FR-3 | M |
 | FR-WORK-04 | Each claim is a lease with an owner and a heartbeat; the owner's tool calls refresh it, and it becomes stale after its TTL. | docs/legacy/brief.md §7 | S |
-| FR-WORK-05 | `release_claim` releases the caller's own claim; taking over another session's stale claim asks the user through Elicitation first. | docs/legacy/brief.md §7 | S |
+| FR-WORK-05 | `release_claim` releases the caller's own claim; taking over another session's stale claim asks the user through Elicitation first, and is refused with a message that a person is needed when the client can't elicit (DEC-16). | docs/legacy/brief.md §7 | S |
 | FR-WORK-06 | When stdin closes, the server releases its own claims on a best-effort basis. | docs/legacy/brief.md §7 | C |
 
 ### 1.5 Resources
@@ -50,7 +50,7 @@
 | ID | Requirement | Source | Pri |
 |---|---|---|---|
 | FR-SPEC-01 | `create_spec` creates a feature spec and assigns its `FR-`/`NFR-` IDs. | docs/legacy/brief.md §6 | S |
-| FR-SPEC-02 | `submit_plan` and `amend_spec` write nothing until the user approves through Elicitation. | docs/legacy/brief.md FR-6 | S |
+| FR-SPEC-02 | `submit_plan` and `amend_spec` write nothing until the user approves through Elicitation, and refuse with a message that a person is needed when the client can't elicit (DEC-16). | docs/legacy/brief.md FR-6 | S |
 | FR-SPEC-03 | `record_decision` adds a decision to `docs/decisions.md`. | docs/legacy/brief.md §6 | S |
 | FR-SPEC-04 | `scaffold_project` sets up a project for the kit, creating its starter files. | docs/legacy/brief.md §6 | S |
 
@@ -58,8 +58,15 @@
 
 | ID | Requirement | Source | Pri |
 |---|---|---|---|
-| FR-LONG-01 | `run_verification` runs as a Task and writes the spec's `verify-report.md`. | docs/legacy/brief.md FR-7 | S |
+| FR-LONG-01 | `run_verification` runs the verification synchronously and writes the spec's `verify-report.md`; Task mode is deferred (DEC-17). | docs/legacy/brief.md FR-7 | S |
 | FR-LONG-02 | `run_spec_to_pr` takes a spec to a pull request as a Task, pausing for the user through Elicitation. | docs/legacy/brief.md §6 | C |
+
+### 1.8 Distribution
+
+| ID | Requirement | Source | Pri |
+|---|---|---|---|
+| FR-DIST-01 | The server is published to the MCP Registry under a stable server ID. | DEC-18 | S |
+| FR-DIST-02 | The project docs give an exact enterprise allowlist entry (the launch command with a pinned version) and the policy an admin must turn on. | DEC-18 | S |
 
 ## 2. Non-functional requirements
 
