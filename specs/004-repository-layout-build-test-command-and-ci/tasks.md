@@ -67,5 +67,5 @@
 | AC-6 | pass | `npm run check:package` → "installed package runs bundled bin/jsdd: kit 0.12.2"; `test/check-package.test.ts` proves exit 1 on a mismatching pin; `package` job green on all three OSes. |
 | AC-7 | pass | `npm run verify:skills` → "Verified 9 skills and 13 files: no conformance errors.", exit 0, with `--require-digests`; `skills` job green. |
 | AC-8 | pass | `npm run check:node-lines` → "engines and CI match the maintained LTS lines on 2026-12-12: 22, 24, 26". |
-| AC-9 | pass (weak proof, G1) | DEC-14 in docs/decisions.md, ND-04 gone from Still open, BACKLOG ND-04 ticked with link; `check-kit-version-source.mjs` passes and a grep for `0.12` in package.json, src, scripts, test, fixtures, .github finds nothing. The scanner misses `JSDD_VERSION=v0.12.2`-style lines (verify-report G1). |
+| AC-9 | pass | DEC-14 in docs/decisions.md, ND-04 gone from Still open, BACKLOG ND-04 ticked with link. `test/check-kit-version-source.test.ts` (T10): 8 kit-version forms flagged, 3 clean forms pass, and the repository scan passes; `npm run check:kit` green; CI run 49037935701 on 0fcc943, 14 jobs green. |
 | AC-10 | pass | constitution Test command is `npm test`; `npm run check:docs` passes; `jsdd suite 004` → 12 pass. |
