@@ -42,11 +42,11 @@
 
 | Acceptance criterion | Result | Evidence (test, command output, manual check) |
 | --- | --- | --- |
-| AC-1 | | |
-| AC-2 | | |
-| AC-3 | | |
-| AC-4 | | |
-| AC-5 | | |
-| AC-6 | | |
-| AC-7 | | |
-| AC-8 | | |
+| AC-1 | pass | `test/kit-startup.test.ts` "starts with the bundled kit, ignoring a decoy kit in the working folder and on PATH"; `npm run check:package` on the installed package: "installed server uses its own kit, not the decoy in the working folder or on PATH", in the `package` job on macOS, Linux, Windows (CI run 49041738457 (PR #9)) |
+| AC-2 | pass | `test/server.test.ts`: every revision (2024-10-07 to 2025-11-25, and 2026-07-28) answers with name and version, every stdout line is JSON-RPC 2.0, exit 0 on stdin close; 3 OSes × Node 22/24/26 (CI run 49041738457 (PR #9)) |
+| AC-3 | pass | `test/kit-startup.test.ts` "refuses a kit whose version differs from the pin" (initialize and server/discover): exit 1, empty stdout, stderr names both versions and "Reinstall jsdd-mcp"; all OSes (CI run 49041738457 (PR #9)) |
+| AC-4 | pass | `test/kit-startup.test.ts` "refuses a bundle missing" skills, bin/jsdd, templates, starters: exit 1, empty stdout, stderr names the item; unit `test/kit.test.ts` `missingBundleItems`; all OSes (CI run 49041738457 (PR #9)) |
+| AC-5 | pass | `test/kit-startup.test.ts` "refuses to start when no bash can be found" (PATH = empty folder), incl. windows-latest; unit `test/kit.test.ts` `findBash` skips System32/WindowsApps and finds Git Bash next to git.exe (CI run 49041738457 (PR #9)) |
+| AC-6 | pass | `test/kit-startup.test.ts` "bin/jsdd fails" (stderr has "exit 3" and "err line 10") and "gives no version" (stderr has "gave no version" and "not json"); unit `evaluateKit` keeps the last 20 lines and passes the kit's jq message through (CI run 49041738457 (PR #9)) |
+| AC-7 | pass | `npm run gate:inspector`: "inspector gate passed on the legacy era" / "on the modern era" in the `inspector` job on macOS, Linux, Windows; `test/inspector.check.ts`: the gate fails against `node -e ""` (CI run 49041738457 (PR #9)) |
+| AC-8 | pass | `npm run check:elicitation`: "legacy elicitation round trip passed on 2025-11-25" (connection shows protocolVersion 2025-11-25, elicitation origin server-request, result "hello jsdd") on macOS, Linux, Windows; `test/inspector.check.ts`: fails at step 3 against `fixtures/no-elicit-server.ts` (CI run 49041738457 (PR #9)) |
