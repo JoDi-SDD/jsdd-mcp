@@ -10,3 +10,4 @@
 - Kit requests: CLAUDE.md boundary rule 3 now says to open one Kit request issue per need in the kit repository and link it from the plan.
 - Kit needs filed as kit requests JoDi-SDD/JoDi-SDD#42–#53. PLAN.md links them instead of describing kit releases, and DEC-09 is reworded so release grouping is the kit's call.
 - Docs describe the pinned-kit convention directly instead of pointing at another product.
+- Kit pinned at v0.12.2 in `kit-pin.json` (tag, release tarball and its sha256, DEC-13). It delivers kit requests JoDi-SDD/JoDi-SDD#42–#53; PLAN.md ticks both kit items.

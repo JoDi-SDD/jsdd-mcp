@@ -26,7 +26,7 @@ Each is a spike spec run with `/jsdd:spike`; their goal questions are in `BACKLO
 
 Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than a few days.
 
-- [ ] Kit machine output: the kit requests below are delivered in a kit release, and that release is pinned here (DEC-09). How the kit groups and releases them is the kit's call.
+- [x] Kit machine output: the kit requests below are delivered in a kit release, and that release is pinned here (DEC-09). Delivered by kit v0.12.2, pinned in `kit-pin.json`. How the kit groups and releases them is the kit's call.
   - [#42](https://github.com/JoDi-SDD/JoDi-SDD/issues/42) Report the kit version from a bundle: `jsdd version --json`
   - [#43](https://github.com/JoDi-SDD/JoDi-SDD/issues/43) Attach a bundle tarball to each release (DEC-13)
   - [#44](https://github.com/JoDi-SDD/JoDi-SDD/issues/44) `jsdd coverage --json`
@@ -36,7 +36,7 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
   - [#48](https://github.com/JoDi-SDD/JoDi-SDD/issues/48) Make spec claims and task claims mutually exclusive
   - [#49](https://github.com/JoDi-SDD/JoDi-SDD/issues/49) `jsdd template <name>`
   - [#50](https://github.com/JoDi-SDD/JoDi-SDD/issues/50) State what `bin/jsdd` needs at runtime
-- [ ] Kit client-neutral skills: the kit requests below are delivered and pinned here (DEC-09). Needed before Phase 1's skills item, not before Phase 0 exits.
+- [x] Kit client-neutral skills: the kit requests below are delivered and pinned here (DEC-09). Delivered by kit v0.12.2, pinned in `kit-pin.json`. Needed before Phase 1's skills item, not before Phase 0 exits.
   - [#51](https://github.com/JoDi-SDD/JoDi-SDD/issues/51) Ship helper-agent prompts inside `skills/`
   - [#52](https://github.com/JoDi-SDD/JoDi-SDD/issues/52) Make every skill pass the Agent Skills validator
   - [#53](https://github.com/JoDi-SDD/JoDi-SDD/issues/53) Client-neutral wording in skill text
@@ -55,6 +55,6 @@ Each item becomes a feature spec (`/jsdd:specify`), split if it takes more than 
 Milestone 1: prove the enforcement idea. Tested with MCP Inspector and from at least one client.
 
 - [ ] Server skeleton, bundled kit, and startup version check. · FR-KIT
-- [ ] Skills served from the bundled kit (needs kit requests #51–#53). · FR-SKL, NFR-SEC-01
+- [ ] Skills served from the bundled kit (kit requests #51–#53, delivered in the pinned kit). · FR-SKL, NFR-SEC-01
 - [ ] Status and coverage tools. · FR-STAT
 - [ ] Atomic claims and enforced ticking. · FR-WORK-01, FR-WORK-02, FR-WORK-03, NFR-STATE-01
