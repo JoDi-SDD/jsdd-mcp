@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [ ] **T1** Add the kit adapter with unit tests, and the package metadata → AC-4, AC-5
+- [x] **T1** Add the kit adapter with unit tests, and the package metadata → AC-4, AC-5
   - files: `src/kit.ts`, `test/kit.test.ts`, `package.json`
   - Unit tests first: `missingBundleItems` on temp folders (each item missing, `bin/jsdd` as a folder); `findBash` with a fake file set on a POSIX path list, and on a Windows-shaped path list where it skips `System32` and `WindowsApps` and falls back to `bin\bash.exe` next to `cmd\git.exe`; `pinnedVersion` reads `kit-pin.json`; every `evaluateKit` message; the `bin/jsdd` path the adapter builds has no backslash.
   - `package.json`: `files` adds `kit-pin.json`; scripts `gate:inspector` (`npm run build && node scripts/inspector-gate.mjs`), `check:elicitation` (`npm run build && node scripts/check-legacy-elicitation.mjs`), `test:inspector` (`npm run build && node --test test/inspector.check.ts`). They name scripts that later tasks create, and nothing runs them before T7 adds the CI job, so T5 to T7 never touch `package.json`.
