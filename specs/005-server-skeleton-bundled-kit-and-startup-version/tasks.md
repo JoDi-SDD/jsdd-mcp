@@ -18,7 +18,7 @@
   - The test spawns the server and gives the client a line-splitting transport over the child's streams, as the plan's "Stdout purity" says. This guards against regressions; today's code passes it.
   - check: `npm run test:file -- test/server.test.ts`
 
-- [ ] **T4** Prove the installed package ignores a decoy kit → AC-1
+- [x] **T4** Prove the installed package ignores a decoy kit → AC-1
   - files: `scripts/check-package.mjs`
   - Adds the decoy step from the plan's "Packaged run". `test/check-package.test.ts` is unchanged and keeps proving the version-mismatch failure.
   - check: `npm run check:package`
