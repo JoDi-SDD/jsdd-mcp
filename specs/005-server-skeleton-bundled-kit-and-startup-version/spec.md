@@ -2,7 +2,7 @@
 id: 005
 title: "Server skeleton, bundled kit, and startup version check"
 type: feature
-status: in-progress
+status: approved
 phase: 1
 depends_on: ["004"]
 refs: ["PLAN.md Phase 1: Server skeleton, bundled kit, and startup version check", "FR-KIT-01", "FR-KIT-02"]
@@ -109,3 +109,4 @@ A contributor changes the server and wants CI to say whether it still works in r
 - 2026-12-12 Verification round 1 found gaps; fixes approved, see verify-report.md.
 - 2026-12-12 Amendment A1 planned for verification round 1 (T8, Deviations A1/G1 and A1/G3, BACKLOG item for G2); reviewed by sdd-reviewer, findings applied.
 - 2026-12-12 Implementing amendment A1 (approved by JoDi27, by running /jsdd:implement).
+- 2026-12-12 Verification round 2 found gaps; fixes approved, see verify-report.md.

@@ -1,61 +1,51 @@
 # 005 · Verify report: Server skeleton, bundled kit, and startup version check
 
-**Round:** 1 · **Date:** 2026-12-12 · **Git range:** origin/main..HEAD (a250f88..1e91a15, the `[005]` commits)
+**Round:** 2 · **Date:** 2026-12-12 · **Git range:** origin/main..HEAD (amendment A1: c1f8824..5f68417)
 **Outcome:** gaps found
 **Decision:** approved (JoDi27, 2026-12-12)
-**Planned as:** A1 in plan.md
+**Planned as:**
 
 ## Acceptance criteria
 
 | AC | Result | Evidence | Gap |
 | --- | --- | --- | --- |
-| AC-1 | pass | `test/kit-startup.test.ts` decoy kit in cwd and first on PATH; `npm run check:package` decoy step on the installed package, in the `package` job on macOS, Linux, Windows (CI run 49041738457) | none |
-| AC-2 | pass | `test/server.test.ts`: every supported revision plus 2026-07-28; every stdout line is JSON-RPC 2.0; exit 0 | none |
-| AC-3 | pass | `test/kit-startup.test.ts` version mismatch, with `initialize` and `server/discover` | none |
-| AC-4 | pass | `test/kit-startup.test.ts` each of the four items missing; `test/kit.test.ts` `missingBundleItems` | none |
-| AC-5 | pass | `test/kit-startup.test.ts` empty PATH, on all three OSes; `test/kit.test.ts` Windows lookup | none |
-| AC-6 | pass | `test/kit-startup.test.ts` "bin/jsdd fails" and "gives no version", both quoting the script's output | none |
-| AC-7 | pass | `npm run gate:inspector` on both eras in the `inspector` job on all three OSes; `test/inspector.check.ts` failure path | none |
-| AC-8 | pass | `npm run check:elicitation` on 2025-11-25, on all three OSes; fails at step 3 against `fixtures/no-elicit-server.ts` | none |
+| AC-1 | pass | `test/kit-startup.test.ts` decoy test, assertions unchanged; `npm run check:package` (round 1, unchanged) | none |
+| AC-2 | pass | `test/server.test.ts`, unchanged | none |
+| AC-3 | pass | `test/kit-startup.test.ts` version mismatch, unchanged | none |
+| AC-4 | pass | `test/kit-startup.test.ts` missing items, unchanged | none |
+| AC-5 | pass | `test/kit-startup.test.ts` empty PATH, now with `tempDir` | none |
+| AC-6 | pass | `test/kit-startup.test.ts` failing and versionless `bin/jsdd`, unchanged | none |
+| AC-7 | pass | No change to `scripts/` or CI since round 1; round-1 CI evidence stands | none |
+| AC-8 | pass | No change to the fixtures or the elicitation script since round 1 | none |
 
-Full suite: `jsdd suite 005` passed (55 tests) on 1e91a15; see `suite-result.txt`. CI run 49041738457 passed all 17 jobs.
+Full suite: `jsdd suite 005` passed (57 tests) on 5f68417. CI on 5f68417: 15 of 16 jobs passed, none failing, one still running when this round was recorded.
 
 ## Requirements
 
 | R | Verdict | Where | Gap |
 | --- | --- | --- | --- |
-| R1 | delivered | `src/kit.ts` `packageRoot`/`kitRoot` from `import.meta.url` only; `package.json` `files` has `kit-pin.json` | none |
-| R2 | delivered | `src/server.ts` calls `checkKit()` before `serveStdio`; `src/kit.ts` `runJsdd(..., ['version', '--json'])` | none |
-| R3 | delivered | `src/kit.ts` `evaluateKit` version step; `src/server.ts` exit code 1 | none |
-| R4 | delivered | `src/kit.ts` `missingBundleItems`, `evaluateKit` first step | none |
-| R5 | delivered | `src/kit.ts` `findBash`, `evaluateKit` bash step | none |
-| R6 | delivered | `src/kit.ts` `evaluateKit` run step, last 20 lines of stderr (stdout when stderr is empty) | none |
-| R7 | delivered | `src/server.ts` serves unchanged after a pass; `src/kit.ts` captures the child's stdout | none |
-| R8 | delivered | `scripts/inspector-gate.mjs`; CI `inspector` job, needed by `ci-ok` | none |
-| R9 | delivered | `fixtures/elicit-server.ts`, `scripts/check-legacy-elicitation.mjs`; CI `inspector` job | none |
+| R1–R9 | delivered | The amendment changed no file in `src/`, `scripts/`, `.github/` or `package.json`; round-1 verdicts stand | none |
+
+Round-1 gaps: G1, G3 closed by Deviations rows A1/G1 and A1/G3; G2 closed by the BACKLOG.md "Next" item; G4 closed by T8 (`test/package-copy.test.ts` runs the startup tests with their own temp folder and asserts it ends empty; it fails without `after(cleanup)`).
 
 ## Unrequested behavior
 
-- `src/kit.ts` `pinnedVersion`: if `kit-pin.json` is missing or unreadable, the read throws uncaught, and the server exits 1 with a Node stack trace instead of a `jsdd-mcp:` message. No R covers this file; it always ships in the package. (G2)
-- When bash can't be spawned at all, the message reads `exit null` before the spawn error text. That is within R6, but worded awkwardly. (Not a gap.)
-- The startup tests leave their package copies and decoy folders in the temp directory, about 12 copies per `npm test` run. (G4)
+- `test/kit.test.ts` (T1) makes `jsdd-kit-*` and `jsdd-pin-*` temp folders and never removes them. Same kind of leak as G4, in a file round 1 did not name. (G5)
+- Older test files from earlier specs leak temp folders too (`test/check-kit-version-source.test.ts`, `test/fetch-kit.test.ts`, `test/check-package.test.ts`). Not this spec's work; not a gap here.
 
 ## Plan drift
 
-- Plan "CI" and T7 list an `npm run build` step in the `inspector` job. The job has none, because each of its npm scripts builds first. No Deviation records this. (G1)
-- Plan "Kit adapter" names `runJsdd(args)`, but the code has `runJsdd(bash, kit, args)`. `src/kit.ts` is still the only module that runs `bin/jsdd`. (G3)
+None unrecorded. The T8 Deviation records the nested run's `NODE_TEST_CONTEXT` and reporter changes.
 
 ## Tickets
 
 ## Proposed actions
 
-- **G1** The `inspector` job has no separate build step. Options: (a) record a Deviation in plan.md: each script's npm entry builds first, so the step was dropped (recommended); (b) fix the code: add `- run: npm run build` to the job · `.github/workflows/ci.yml` · check: CI `inspector` job → AC-7, AC-8. Chosen: a (JoDi27)
-- **G2** A missing or unreadable `kit-pin.json` crashes with a stack trace. Options: (a) move to BACKLOG.md "Next": a clear startup message when `kit-pin.json` is missing or unreadable (recommended: no R asks for it, and the file always ships); (b) change the spec: widen R4 and AC-4 to cover `kit-pin.json`, then fix the code in `src/kit.ts` with a startup test that deletes it from the copy. Chosen: a (JoDi27)
-- **G3** Record a Deviation in plan.md: `runJsdd` takes `bash` and `kit` as arguments, so the runner can pass what it already found. Approved (JoDi27)
-- **G4** The startup tests leave temp folders behind. Options: (a) fix the code: remove each copy and decoy folder after its test · `test/helpers/package-copy.ts`, `test/kit-startup.test.ts` · check: `npm run test:file -- test/kit-startup.test.ts`; (b) move to BACKLOG.md "Next". Chosen: a (JoDi27)
+- **G5** `test/kit.test.ts` leaves temp folders. Options: (a) fix the code: make its folders with `tempDir` and register `after(cleanup)`, and add a child run of `test/kit.test.ts` to `test/package-copy.test.ts` asserting its temp folder ends empty · `test/kit.test.ts`, `test/package-copy.test.ts` · check: `npm run test:file -- test/package-copy.test.ts test/kit.test.ts`; (b) move to BACKLOG.md "Next". Chosen: a (JoDi27)
 
 ## History
 
 | Round | Date | Outcome | Decision |
 | --- | --- | --- | --- |
 | 1 | 2026-12-12 | gaps found | approved (JoDi27, 2026-12-12) |
+| 2 | 2026-12-12 | gaps found | approved (JoDi27, 2026-12-12) |
