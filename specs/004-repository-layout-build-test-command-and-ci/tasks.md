@@ -35,11 +35,12 @@
   - check: `node scripts/check-node-lines.mjs`
   - notes: jobs `test`, `package`, `skills`, and the aggregate `ci-ok`, as in the plan.
 
-- [ ] **T8** Make `ci-ok` required on `main` → AC-5
+- [x] **T8** Make `ci-ok` required on `main` → AC-5
   - files: none (repository branch rules)
   - check: manual: on a pull request, every `test` and `package` job passes on macOS, Linux, and Windows, `ci-ok` passes, and the branch rules for `main` list `ci-ok` as a required status check (the owner sets this; record the run link and `gh api repos/JoDi-SDD/jsdd-mcp/rules/branches/main` output)
+  - checked: JoDi27 (via Claude, 2026-12-12): CI run https://github.com/JoDi-SDD/jsdd-mcp/actions/runs/49029304918 on 574598f passed all 14 jobs (test x9, package x3 on macOS/Linux/Windows Git Bash, skills, ci-ok); ruleset 29382608 'main: require ci-ok' is active and rules/branches/main lists ci-ok as the only required status check. (2026-12-12)
 
-- [ ] **T9** Developer docs and the test command → AC-1, AC-10
+- [x] **T9** Developer docs and the test command → AC-1, AC-10
   - files: `README.md` ("Develop": requirements Node 22.18+, bash, jq, Git Bash on Windows; build and test commands), `specs/constitution.md` (Test command: `npm test`), `CHANGELOG.md`, `scripts/check-docs.mjs`
   - check: `node scripts/check-docs.mjs`
 
