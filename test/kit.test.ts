@@ -1,12 +1,15 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { evaluateKit, findBash, jsddScript, missingBundleItems, pinnedVersion, type JsddRun } from '../src/kit.ts';
+import { cleanup, tempDir } from './helpers/package-copy.ts';
+
+after(cleanup);
 
 function bundle(): string {
-  const kit = mkdtempSync(join(tmpdir(), 'jsdd-kit-'));
+  const kit = tempDir('jsdd-kit-');
   for (const d of ['skills', 'bin', 'templates', 'starters']) mkdirSync(join(kit, d));
   writeFileSync(join(kit, 'bin', 'jsdd'), '#!/usr/bin/env bash\n');
   return kit;
@@ -71,7 +74,7 @@ test('jsddScript: the path bash gets has no backslash', () => {
 });
 
 test('pinnedVersion: reads kit-pin.json', () => {
-  const root = mkdtempSync(join(tmpdir(), 'jsdd-pin-'));
+  const root = tempDir('jsdd-pin-');
   writeFileSync(join(root, 'kit-pin.json'), '{"version":"0.0.0-pin"}\n'); // kit-version-check: allow
   assert.equal(pinnedVersion(root), '0.0.0-pin');
 });

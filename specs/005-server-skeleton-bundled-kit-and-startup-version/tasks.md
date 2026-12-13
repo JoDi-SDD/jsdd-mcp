@@ -47,7 +47,7 @@
 
 ### A2 · Follow-up from verify round 2
 
-- [ ] **T9** Remove the kit unit tests' temp folders → (A2/G5)
+- [x] **T9** Remove the kit unit tests' temp folders → (A2/G5)
   - files: `test/kit.test.ts`, `test/package-copy.test.ts`
   - Test first: the child-run helper in `test/package-copy.test.ts`, run for `test/kit.test.ts`, fails while that file leaks. Then `test/kit.test.ts` uses `tempDir` and `after(cleanup)`.
   - check: `npm run test:file -- test/package-copy.test.ts test/kit.test.ts`

@@ -35,21 +35,31 @@ function withoutTestContext(): NodeJS.ProcessEnv {
   return env;
 }
 
-test('the startup tests leave nothing in the temp folder', () => {
-  const tmp = mkdtempSync(join(tmpdir(), 'jsdd-startup-tmp-'));
+/**
+ * Run one test file in a child process with its own temp folder, and check it ran, passed, and
+ * left that folder empty. The fixed reporter keeps the summary lines the same on every Node line.
+ */
+function runLeavesTempEmpty(file: string) {
+  const tmp = mkdtempSync(join(tmpdir(), 'jsdd-child-tmp-'));
   try {
-    const r = spawnSync(process.execPath, ['--test', '--test-reporter=spec', join(repoRoot, 'test', 'kit-startup.test.ts')], {
+    const r = spawnSync(process.execPath, ['--test', '--test-reporter=spec', join(repoRoot, 'test', file)], {
       cwd: repoRoot,
       encoding: 'utf8',
       // Without NODE_TEST_CONTEXT, which the outer runner sets, a nested run would skip its tests.
       env: { ...withoutTestContext(), TMPDIR: tmp, TEMP: tmp, TMP: tmp },
       timeout: 300_000,
     });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.match(r.stdout, /ℹ pass 10\b/, `ran the startup tests:\n${r.stdout}`);
+    const out = r.stdout + r.stderr;
+    assert.equal(r.status, 0, out);
+    assert.match(r.stdout, /ℹ pass [1-9]\d*\b/, `ran at least one test:\n${out}`);
+    for (const line of ['ℹ fail 0', 'ℹ skipped 0', 'ℹ todo 0']) assert.ok(r.stdout.includes(line), `${line}:\n${out}`);
     assert.deepEqual(readdirSync(tmp), [], 'temp folder left empty');
     assert.ok(existsSync(marker), 'a file inside the repository node_modules survives');
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-});
+}
+
+for (const file of ['kit-startup.test.ts', 'kit.test.ts']) {
+  test(`${file} leaves nothing in the temp folder`, () => runLeavesTempEmpty(file));
+}
