@@ -15,7 +15,7 @@
   - files: `test/skills-security.test.ts`
   - check: `npm run test:file -- test/skills-security.test.ts`
 
-- [ ] **T4** Add the skill verifier to the Inspector gate and retire the fixture → AC-11
+- [x] **T4** Add the skill verifier to the Inspector gate and retire the fixture → AC-11
   - files: `scripts/inspector-gate.mjs`, `fixtures/skills-server.ts` (removed), `scripts/verify-skills.mjs` (removed), `package.json` (drop `verify:skills`), `.github/workflows/ci.yml` (drop the `skills` job and its `ci-ok` line), `README.md`, `CHANGELOG.md`
   - check: `npm run gate:inspector`
 

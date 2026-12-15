@@ -35,9 +35,8 @@ npm test        # build, then run the test suite
 The kit release the server bundles is set in `kit-pin.json` (version, tarball URL, sha256), and only there. Other checks CI runs:
 
 - `npm run check:package`: pack, install, run the bundled `bin/jsdd`, and start the installed server next to a decoy kit.
-- `npm run verify:skills`: MCP Inspector's skill verifier on the bundled skills.
 - `npm run check:kit`: the kit bundle matches the pin, and no other file states a kit version.
-- `npm run gate:inspector`: MCP Inspector's `tools/list --strict` against the server on both protocol eras.
+- `npm run gate:inspector`: MCP Inspector's `tools/list --strict` and its skill verifier (`skills/list --verify --require-digests`) against the server on both protocol eras.
 - `npm run check:elicitation`: a form elicitation round trip on a 2025-11-25 connection, driven by MCP Inspector's `mcpdo`.
 - `npm run test:inspector`: proves the two Inspector checks fail when they should.
 
