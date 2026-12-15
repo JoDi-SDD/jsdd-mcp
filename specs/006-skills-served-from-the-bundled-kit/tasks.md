@@ -19,7 +19,7 @@
   - files: `scripts/inspector-gate.mjs`, `fixtures/skills-server.ts` (removed), `scripts/verify-skills.mjs` (removed), `package.json` (drop `verify:skills`), `.github/workflows/ci.yml` (drop the `skills` job and its `ci-ok` line), `README.md`, `CHANGELOG.md`
   - check: `npm run gate:inspector`
 
-- [ ] **T5** Prove the gate fails when the skills step fails → AC-11
+- [x] **T5** Prove the gate fails when the skills step fails → AC-11
   - files: `test/inspector.check.ts`
   - Adds the case from the plan's "Inspector gate": the gate against `fixtures/no-elicit-server.ts` passes `tools/list`, then fails on `skills/list`, and stderr names the legacy era and the method.
   - check: `npm run test:inspector`
