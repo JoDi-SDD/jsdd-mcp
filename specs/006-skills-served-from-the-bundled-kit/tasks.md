@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [ ] **T1** Load the bundled skills at startup and serve them → AC-6, AC-8
+- [x] **T1** Load the bundled skills at startup and serve them → AC-6, AC-8
   - files: `src/skills.ts`, `src/server.ts`, `test/skills-startup.test.ts`, `test/package-copy.test.ts`
   - Tests first: the symlink and nameless `SKILL.md` cases on a package copy (plan "Tests"). Add `skills-startup.test.ts` to the child-run list in `test/package-copy.test.ts`.
   - check: `npm run test:file -- test/skills-startup.test.ts test/package-copy.test.ts`

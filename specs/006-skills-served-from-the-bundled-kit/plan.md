@@ -123,3 +123,9 @@ Spec 004's stand-in is retired: `fixtures/skills-server.ts`, `scripts/verify-ski
 - **File symlinks on Windows** need Developer Mode or admin rights. GitHub's Windows runners run as admin, so the symlink case runs there and is never skipped: `test/package-copy.test.ts` requires `ℹ skipped 0` for this file. If `EPERM` fails it on the Windows runner, that is a gap for verify, not a silent skip.
 - **`skills.attach` is experimental** (SDK 2.5.0). The exact pin keeps it stable until a deliberate bump. The tests and the Inspector gate catch a change in behavior.
 - **The SDK's error wording** ("(skill skipped)") reads oddly under strict. The message is wrapped with the server's own text, and the tests assert the skill's path and "can't be served", not the SDK's exact words.
+
+## Deviations
+
+| Task | What changed | Why |
+| --- | --- | --- |
+| T1 | The startup message drops the SDK's "(skill skipped)" note. | Under strict loading no skill is skipped; the note would contradict the refusal to start (plan Risks). |
