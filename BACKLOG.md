@@ -52,5 +52,6 @@ Settles ND-02. Depends on nothing.
 - v1 client check, VS Code with Copilot Free: the stdio server in a Copilot-harness session with `chat.agentHost.mcpSkills.enabled`; served skills appear as `/<server>:<skill>`, form and URL elicitation work, and the decline path refuses (DEC-15, DEC-16, specs/003-client-support).
 - v1 client check, Claude Code interactive: served skills load as `<server>:<skill>`, the approval prompt appears, and names don't collide with the plugin's skills when both are installed (DEC-15, specs/003-client-support).
 - Release own claims on stdin close; `run_spec_to_pr`. · FR-WORK-06, FR-LONG-02
+- Clear startup message when `kit-pin.json` is missing or unreadable in an install, instead of a Node stack trace (specs/005 verify round 1, G2). · FR-KIT-02
 - Scheduled CI job that fails when a supported Node.js line reaches end of life or a new LTS line starts (`npm run check:node-lines`), so the matrix and `engines` follow R8 of specs/004 without waiting for a verify.
 - `.mcpb` bundle for one-click install (DEC-13 follow-up, specs/002-language-and-sdk Q9).

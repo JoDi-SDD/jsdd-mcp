@@ -32,7 +32,25 @@ npm run build   # fetch the pinned kit into kit/, check its sha256, compile to d
 npm test        # build, then run the test suite
 ```
 
-The kit release the server bundles is set in `kit-pin.json` (version, tarball URL, sha256), and only there. Other checks CI runs: `npm run check:package` (pack, install, run the bundled `bin/jsdd`), `npm run verify:skills` (MCP Inspector skill verifier on the bundled skills), and `npm run check:kit`.
+The kit release the server bundles is set in `kit-pin.json` (version, tarball URL, sha256), and only there. Other checks CI runs:
+
+- `npm run check:package`: pack, install, run the bundled `bin/jsdd`, and start the installed server next to a decoy kit.
+- `npm run verify:skills`: MCP Inspector's skill verifier on the bundled skills.
+- `npm run check:kit`: the kit bundle matches the pin, and no other file states a kit version.
+- `npm run gate:inspector`: MCP Inspector's `tools/list --strict` against the server on both protocol eras.
+- `npm run check:elicitation`: a form elicitation round trip on a 2025-11-25 connection, driven by MCP Inspector's `mcpdo`.
+- `npm run test:inspector`: proves the two Inspector checks fail when they should.
+
+## Startup check
+
+Before it answers anything, the server checks the kit bundled in its own package and runs its `bin/jsdd version --json`. It never uses another copy of the kit. If the check fails, the server exits with code 1 and writes one line to stderr, which your MCP client shows in its server log:
+
+| Message starts with | Meaning and fix |
+| --- | --- |
+| `the bundled kit is incomplete` | Files are missing from the install. Reinstall `jsdd-mcp`, or run `npm run build` in a checkout. |
+| `bash is required` | No `bash` was found. On Windows, install Git for Windows (Git Bash). |
+| `could not read the bundled kit version` | `bin/jsdd` failed. The lines after the message are its own output; a missing `jq` shows up here. |
+| `the bundled kit is version X, but this jsdd-mcp was built for kit Y` | The bundle doesn't match the version this server was built and tested with. Reinstall, or rebuild. |
 
 ## License
 
