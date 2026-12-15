@@ -5,17 +5,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Client, type JSONRPCMessage, type Transport } from '@modelcontextprotocol/client';
+import { Client, type ClientOptions, type JSONRPCMessage, type Transport } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { SKILLS_EXTENSION_ID } from '@modelcontextprotocol/client/ext/skills';
 import { repoRoot } from './helpers/package-copy.ts';
 
 const entry = join(repoRoot, 'dist', 'server.js');
 
-const eras = [
+const eras: Array<{ era: 'legacy' | 'modern'; options: ClientOptions }> = [
   { era: 'legacy', options: { supportedProtocolVersions: ['2025-11-25'] } },
   { era: 'modern', options: { versionNegotiation: { mode: { pin: '2026-07-28' } } } },
-] as const;
+];
 
 const uris = {
   'unknown skill': 'skill://jsdd/no-such-skill/SKILL.md',
@@ -54,8 +54,8 @@ class Recording implements Transport {
     this.inner.onerror = (e) => this.onerror?.(e);
     await this.inner.start();
   }
-  send(message: JSONRPCMessage, options?: object) {
-    return this.inner.send(message, options as never);
+  send(message: JSONRPCMessage) {
+    return this.inner.send(message);
   }
   close() {
     return this.inner.close();

@@ -87,13 +87,15 @@ for (const { era, options } of eras) {
         // AC-3: the manifest lists exactly the files on disk, with their sha256 and size.
         const { skill } = await skills.get(listed.uri);
         const onDisk = filesIn(join(skillsDir, name));
-        const manifest = new Map(skill.resources.map((r) => [r.uri, r]));
+        const files = skill.resources;
+        assert.ok(Array.isArray(files), `${name} lists its files (not "dynamic")`);
+        const manifest = new Map(files.map((r) => [r.uri, r]));
         assert.deepEqual([...manifest.keys()].sort(), onDisk.map((f) => base + f).sort(), `${name} files`);
         for (const f of onDisk) {
           const bytes = readFileSync(join(skillsDir, name, ...f.split('/')));
           const r = manifest.get(base + f)!;
           assert.ok(r.uri.startsWith(base), r.uri); // AC-9
-          assert.equal(r.digest?.replace(/^sha256:/, ''), createHash('sha256').update(bytes).digest('hex'), `${name}/${f} digest`);
+          assert.equal(r.digest.replace(/^sha256:/, ''), createHash('sha256').update(bytes).digest('hex'), `${name}/${f} digest`);
           assert.equal(r.size, bytes.length, `${name}/${f} size`);
 
           // AC-4: every file reads back byte for byte (read() also checks size and digest).
