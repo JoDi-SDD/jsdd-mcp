@@ -2,7 +2,7 @@
 id: 006
 title: "Skills served from the bundled kit"
 type: feature
-status: draft
+status: planned
 phase: 1
 depends_on: ["005"]
 refs: ["PLAN.md Phase 1: Skills served from the bundled kit", "FR-SKL-01", "FR-SKL-02", "FR-SKL-03", "NFR-SEC-01"]
@@ -26,7 +26,7 @@ This spec delivers the PLAN.md Phase 1 item "Skills served from the bundled kit"
 - The server declares the Skills extension and answers `skills/list` and `skills/get` for every skill in the bundled kit's `skills/` folder, on both protocol eras.
 - Each skill's manifest lists every one of its files with a SHA-256 digest and byte size computed from the bytes served.
 - Every file of every bundled skill can be read through `resources/read`, byte for byte as bundled.
-- Requests for anything outside the bundled skills are refused: unknown skills, unknown files, and URIs that try to leave the skills folder.
+- Requests for anything outside the bundled skills are refused: unknown skills, unknown files, and URIs that try to leave the skills folder. This covers `skills/get`, `resources/read`, and `resources/directory/read`, which the Skills extension also serves to list a skill folder's files.
 - The Inspector gate gains `skills/list --verify --require-digests` on the `legacy` and `modern` eras, against the real server. Spec 004's fixture skill server and its `skills` CI job are retired, since the real server now covers that check.
 - A bundled skill that can't be served (for example a symlink inside it, an invalid `SKILL.md`, or over the size limits) stops the server at startup with a clear message, as an incomplete bundle does (spec 005). A broken install is never half-served.
 - Skill resource URIs carry a `jsdd` prefix, `skill://jsdd/<skill>/<path>`, so they stay unique when a client also has another server serving a skill with a generic name such as `plan`. Skill names shown to users don't change.
@@ -70,7 +70,7 @@ A contributor wants CI to prove that the real server's skills pass the Inspector
 - **R2** (FR-SKL-01) When a client calls `skills/list`, the server shall return one entry for each skill folder in the bundled kit's `skills/`, named and described as in that skill's `SKILL.md`.
 - **R3** (FR-SKL-01, FR-SKL-02) When a client calls `skills/get` for a bundled skill, the server shall return its manifest, listing every file in the skill's folder, with each file's SHA-256 digest and byte size computed from the bytes it serves.
 - **R4** (FR-SKL-03) When a client reads a bundled skill file through `resources/read`, the server shall return the file's bytes exactly as bundled, so they match the manifest's digest and size.
-- **R5** (NFR-SEC-01) If a `skills/get` or `resources/read` request names a skill or file that is not part of a bundled skill, including a URI with `..` segments (plain or percent-encoded), an absolute path, a backslash path, or a symlink, then the server shall refuse the request with an error and return no bytes.
+- **R5** (NFR-SEC-01) If a `skills/get`, `resources/read` or `resources/directory/read` request names a skill or file that is not part of a bundled skill, including a URI with `..` segments (plain or percent-encoded), an absolute path, a backslash path, or a symlink, then the server shall refuse the request with an error and return no bytes.
 - **R6** While a client has not declared support for the Skills extension, the server shall still connect it and serve everything else as before.
 - **R7** (FR-SKL-01) If a bundled skill can't be served, then the server shall exit with a non-zero code at startup, without answering any request, and write a message naming the skill and the problem.
 - **R8** (FR-SKL-03) The server shall serve every skill file at a URI of the form `skill://jsdd/<skill>/<path within the skill>`.
@@ -83,7 +83,7 @@ A contributor wants CI to prove that the real server's skills pass the Inspector
 - **AC-2** (R2) Given the bundled kit, when a client calls `skills/list`, then the result has exactly one entry per folder in the bundled `skills/`, each with the `name` and `description` from its `SKILL.md`.
 - **AC-3** (R3) Given each bundled skill, when a client calls `skills/get`, then the manifest lists exactly the files in that skill's folder, and each digest and size equals the SHA-256 and byte length of the bundled file.
 - **AC-4** (R4) Given every file listed in every manifest, when a client reads it through `resources/read`, then the returned bytes equal the bundled file byte for byte.
-- **AC-5** (R5) Given each of these requests: an unknown skill name, an unknown file in a known skill, a URI with `../` reaching `bin/jsdd`, the same with `%2e%2e%2f`, a URI with a backslash traversal, and an absolute path, when a client sends it to `skills/get` or `resources/read`, then the server returns an error, and the response holds no bytes of any file outside the bundled skills.
+- **AC-5** (R5) Given each of these requests: an unknown skill name, an unknown file in a known skill, a URI with `../` reaching `bin/jsdd`, the same with `%2e%2e%2f`, a URI with a backslash traversal, and an absolute path, when a client sends it to `skills/get`, `resources/read` or `resources/directory/read`, then the server returns an error, and the response holds no bytes of any file outside the bundled skills.
 - **AC-6** (R5, R7) Given a copy of the package where a skill folder holds a symlink to a file outside it, when the server starts, then it exits non-zero before answering any request, its error output names the skill and says it can't be served, and nothing it wrote to stdout holds the linked file's bytes.
 - **AC-7** (R6) Given a test client that declares no Skills extension, when it connects and lists tools, then it gets an answer as before.
 - **AC-8** (R7) Given a copy of the package where a skill's `SKILL.md` has no `name` in its frontmatter, when the server starts, then it exits non-zero without answering, and its error output names the skill.
@@ -110,3 +110,6 @@ A contributor wants CI to prove that the real server's skills pass the Inspector
 
 - 2026-12-15 Created.
 - 2026-12-15 Clarified: refuse to start on an unservable skill, `skill://jsdd/` URIs, each `SKILL.md` in `resources/list`.
+- 2026-12-15 Approved (by JoDi27, by running /jsdd:plan).
+- 2026-12-15 R5, AC-5 and Scope name `resources/directory/read`, which the Skills extension serves too (found while planning; clarification only).
+- 2026-12-15 Planned: plan.md and tasks.md (5 tasks); reviewed by sdd-reviewer, findings applied.
