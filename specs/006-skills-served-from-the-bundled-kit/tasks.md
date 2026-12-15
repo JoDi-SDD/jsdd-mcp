@@ -11,7 +11,7 @@
   - files: `test/skills.test.ts`
   - check: `npm run test:file -- test/skills.test.ts`
 
-- [ ] **T3** [P] Prove requests outside the skills are refused → AC-5
+- [x] **T3** [P] Prove requests outside the skills are refused → AC-5
   - files: `test/skills-security.test.ts`
   - check: `npm run test:file -- test/skills-security.test.ts`
 
