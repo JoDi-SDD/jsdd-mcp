@@ -7,7 +7,7 @@
   - Tests first: the symlink and nameless `SKILL.md` cases on a package copy (plan "Tests"). Add `skills-startup.test.ts` to the child-run list in `test/package-copy.test.ts`.
   - check: `npm run test:file -- test/skills-startup.test.ts test/package-copy.test.ts`
 
-- [ ] **T2** [P] Prove the served skills match the bundle on both eras → AC-1, AC-2, AC-3, AC-4, AC-7, AC-9, AC-10
+- [x] **T2** [P] Prove the served skills match the bundle on both eras → AC-1, AC-2, AC-3, AC-4, AC-7, AC-9, AC-10
   - files: `test/skills.test.ts`
   - check: `npm run test:file -- test/skills.test.ts`
 
