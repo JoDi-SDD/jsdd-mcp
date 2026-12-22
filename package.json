@@ -27,7 +27,6 @@
     "check:kit": "node scripts/check-kit-contents.mjs && node scripts/check-kit-version-source.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "check:package": "node scripts/check-package.mjs",
-    "verify:skills": "node scripts/verify-skills.mjs",
     "gate:inspector": "npm run build && node scripts/inspector-gate.mjs",
     "check:elicitation": "npm run build && node scripts/check-legacy-elicitation.mjs",
     "test:inspector": "npm run build && node --test test/inspector.check.ts",

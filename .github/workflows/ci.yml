@@ -50,20 +50,8 @@ jobs:
       - run: npm ci
       - run: npm run check:package
 
-  skills:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm run verify:skills
-
-  # MCP Inspector scripted on every OS (DEC-16): strict tool list on both eras, and a form
-  # elicitation round trip on a 2025-11-25 connection. The Inspector needs Node 26.12.1 or later.
+  # MCP Inspector scripted on every OS (DEC-16): strict tool list and skill verifier on both eras,
+  # and a form elicitation round trip on a 2025-11-25 connection. The Inspector needs Node 26.12.1 or later.
   inspector:
     name: inspector (${{ matrix.os }})
     strategy:
@@ -85,7 +73,7 @@ jobs:
   # The only required check on main: matrix legs change as Node lines come and go.
   ci-ok:
     if: always()
-    needs: [test, package, skills, inspector]
+    needs: [test, package, inspector]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed
@@ -93,5 +81,4 @@ jobs:
           echo '${{ toJSON(needs) }}'
           test "${{ needs.test.result }}" = success
           test "${{ needs.package.result }}" = success
-          test "${{ needs.skills.result }}" = success
           test "${{ needs.inspector.result }}" = success
