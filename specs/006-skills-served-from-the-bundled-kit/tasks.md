@@ -39,7 +39,7 @@
   - On both eras: `resources/directory/read` of `skill://jsdd/verify` returns exactly `skill://jsdd/verify/SKILL.md` and `skill://jsdd/verify/references`. Add `skill://jsdd/verify/..\..\bin\jsdd` (literal backslashes) to the refused URIs.
   - check: `npm run test:file -- test/skills-security.test.ts`
 
-- [ ] **T8** Bring the README up to date with the skills check → AC-8 (A1/G2)
+- [x] **T8** Bring the README up to date with the skills check → AC-8 (A1/G2)
   - files: `README.md`, `scripts/check-docs.mjs`
   - refs: "A1 · Verify round 1", A1-3
   - First make `check-docs.mjs` require the text `a bundled skill can't be served` in the README, and reject `an empty server builds and runs` and `writes one line to stderr`; see it fail on all three. Then, in "Startup check": add that message to the table (reinstall `jsdd-mcp`, or run `npm run build` in a checkout), say the server also loads the bundled skills before answering, and say it writes "a message", not "one line". In the status note, replace "an empty server builds and runs" with a server that serves the kit's skills but has no tools yet.
