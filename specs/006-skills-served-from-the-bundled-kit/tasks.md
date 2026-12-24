@@ -53,10 +53,10 @@
 | AC-2 | pass | Same test: one entry per `kit/skills` folder (9), `name` and `description` as in each `SKILL.md` |
 | AC-3 | pass | Same test: exact file set, sha256 and size recomputed from the bundled bytes |
 | AC-4 | pass | Same test: every listed file read back and compared byte for byte |
-| AC-5 | pass | `test/skills-security.test.ts` (legacy, modern): 7 URIs × 3 methods refused with an error and no result. Extra manual probe on 2025-11-25: 10 more URIs (literal backslash, double encoding, relative, empty) × 3 methods, all refused |
+| AC-5 | pass | `test/skills-security.test.ts` (legacy, modern): 8 URIs × 3 methods refused with an error and no result, after a directory read that succeeds. Extra manual probe on 2025-11-25 in round 1: 10 more URIs × 3 methods, all refused |
 | AC-6 | pass | `test/skills-startup.test.ts` symlink case: exit 1, empty stdout, stderr names `verify/references/leak.md` |
-| AC-7 | pass | `test/skills.test.ts` "connects a client that declares no Skills extension" (legacy, modern). `listTools()` is answered by the client itself; `resources/list` reaches the server (verify-report.md G4) |
+| AC-7 | pass | `test/skills.test.ts` "connects a client that declares no Skills extension" (legacy, modern). `listTools()` is answered by the client itself; `resources/list` reaches the server (Deviation A1/G4) |
 | AC-8 | pass | `test/skills-startup.test.ts` nameless `SKILL.md` case: exit 1, empty stdout, stderr names `plan/SKILL.md` |
 | AC-9 | pass | `test/skills.test.ts`: every URI starts with `skill://jsdd/<skill>/` and reads back its file |
 | AC-10 | pass | `test/skills.test.ts`: `resources/list` is exactly the 9 `SKILL.md` URIs |
-| AC-11 | pass | `npm run gate:inspector`: "Verified 9 skills and 13 files: no conformance errors." on both eras; `npm run test:inspector` 3/3 (failure paths); `inspector` job green on all three OSes in PR run 50658109245 |
+| AC-11 | pass | `npm run gate:inspector`: "Verified 9 skills and 13 files: no conformance errors." on both eras; `npm run test:inspector` 3/3 (failure paths); `inspector` job green on all three OSes in PR run 50658109245, before amendment A1 |

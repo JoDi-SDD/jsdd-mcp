@@ -19,3 +19,4 @@
 - Spec 006 Skills served from the bundled kit drafted (FR-SKL-01 to 03, NFR-SEC-01).
 - Skills (spec 006): the server serves the bundled kit's skills over the Skills extension on both protocol eras, at `skill://jsdd/<skill>/<path>`, with SHA-256 digests, and lists each `SKILL.md` in `resources/list`. Requests outside the skills are refused. A bundled skill that can't be served stops the server at startup with a message naming it. The Inspector gate now also runs the skill verifier on both eras against the real server, replacing spec 004's fixture skill server and its CI job.
 - Skills (spec 006, verify round 1): the server also refuses to start when a bundled skill folder has no `SKILL.md`, or when there are no skills at all. Before, it started without them.
+- Spec 006 closed: FR-SKL-01 to 03 and NFR-SEC-01 done, recorded in `docs/capabilities/skl.md` and `docs/capabilities/nfr-sec.md`.
