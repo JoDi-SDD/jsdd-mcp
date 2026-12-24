@@ -23,6 +23,7 @@ const uris = {
   '../ to bin/jsdd': 'skill://jsdd/verify/../../bin/jsdd',
   '%2e%2e%2f to bin/jsdd': 'skill://jsdd/verify/%2e%2e%2f%2e%2e%2fbin/jsdd',
   'backslash traversal': 'skill://jsdd/verify/..%5c..%5cbin%5cjsdd',
+  'literal backslash traversal': 'skill://jsdd/verify/..\\..\\bin\\jsdd',
   'absolute file path': `file://${join(repoRoot, 'kit-pin.json').replaceAll('\\', '/')}`,
   'absolute path in a skill URI': 'skill://jsdd//etc/passwd',
 };
@@ -76,6 +77,15 @@ for (const { era, options } of eras) {
     await client.connect(transport);
     try {
       assert.equal(client.getProtocolEra(), era);
+      // The directory method is served, so its refusals below are not just "method not found".
+      const listing = (await client.request(
+        { method: 'resources/directory/read', params: { uri: 'skill://jsdd/verify' } },
+        anyResult,
+      )) as { resources: Array<{ uri: string }> };
+      assert.deepEqual(listing.resources.map((r) => r.uri).sort(), [
+        'skill://jsdd/verify/SKILL.md',
+        'skill://jsdd/verify/references',
+      ]);
       for (const method of methods) {
         for (const [what, uri] of Object.entries(uris)) {
           const before = transport.received.length;

@@ -33,7 +33,7 @@
   - No AC names the missing `SKILL.md` and empty folder cases: they prove R7, so record their evidence there in the next verify report.
   - check: `npm run test:file -- test/skills-startup.test.ts`
 
-- [ ] **T7** Prove `resources/directory/read` answers for a real skill, and refuse a literal backslash → AC-5 (A1/G3)
+- [x] **T7** Prove `resources/directory/read` answers for a real skill, and refuse a literal backslash → AC-5 (A1/G3)
   - files: `test/skills-security.test.ts`
   - refs: "Tests", "A1 · Verify round 1", D4
   - On both eras: `resources/directory/read` of `skill://jsdd/verify` returns exactly `skill://jsdd/verify/SKILL.md` and `skill://jsdd/verify/references`. Add `skill://jsdd/verify/..\..\bin\jsdd` (literal backslashes) to the refused URIs.
