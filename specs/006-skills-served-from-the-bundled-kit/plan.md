@@ -48,6 +48,7 @@ export async function loadBundledSkills(kit: string): Promise<{ ok: true; catalo
 
 - Calls `loadSkills(join(kit, 'skills'), { prefix: 'jsdd', strict: true, onWarning })`. `onWarning` writes to stderr, never stdout (R7 of spec 005).
 - On a throw, returns `jsdd-mcp: a bundled skill can't be served: <the SDK's message>. Reinstall jsdd-mcp, or rebuild it with npm run build.` The SDK's message names the skill's file and the problem (R7).
+- After loading, compares the folders in `<kit>/skills` with `catalog.entries`, and returns the same kind of failure when a folder isn't served or there are no skills at all (changed in A1).
 
 ### Server entry (`src/server.ts`)
 
@@ -129,3 +130,60 @@ Spec 004's stand-in is retired: `fixtures/skills-server.ts`, `scripts/verify-ski
 | Task | What changed | Why |
 | --- | --- | --- |
 | T1 | The startup message drops the SDK's "(skill skipped)" note. | Under strict loading no skill is skipped; the note would contradict the refusal to start (plan Risks). |
+| A1/G4 | AC-7's test calls `listTools()`, but the client answers it with an empty list without asking the server, because the server declares no tools yet. The test proves the connection with `resources/list`, which does reach the server. | The plan's "gets `tools/list`" can't be observed until the server has tools. The next Phase 1 spec adds them. |
+
+## Amendments
+
+### A1 · Verify round 1 (2026-12-24)
+
+Source: verify-report.md round 1, approved by JoDi27, 2026-12-24.
+
+| Gap | Action | Became |
+| --- | --- | --- |
+| G1 | Fix the code (option a): refuse to start when a skill folder isn't served | T6 |
+| G2 | Fix the docs: README startup check and status note | T8 |
+| G3 | Fix the test: a directory read that succeeds, and a literal backslash | T7 |
+| G4 | Record a Deviation (option a) | Deviations row A1/G4 |
+
+#### Decisions
+
+| # | Decision | Alternatives | Why |
+| --- | --- | --- | --- |
+| A1-1 | G1: fix the code (a) | narrow R7 (b) | Chosen by JoDi27. The spec says a broken install is never half-served. |
+| A1-2 | Compare the folders on disk with the loaded catalog | a fixed list of skill names; treating every SDK warning as an error | A fixed list would need an edit at each pin bump. The SDK gives no warning at all for a folder without `SKILL.md`, so warnings can't catch it. |
+| A1-3 | `check-docs.mjs` requires the startup message in the README and rejects the two outdated phrases | a manual check | A command can prove it, and it fails on today's README. |
+| A1-4 | G4: Deviation (a) | send a raw `tools/list` (b) | Chosen by JoDi27. |
+
+#### Design
+
+`strict: true` (D2) turns the problems the SDK reports into errors, but the SDK 2.5.0 only sees a folder as a skill when it holds a `SKILL.md`. A folder without one is ignored silently, and an empty `skills/` only gives a warning (read in its source and reproduced on 2026-12-24).
+
+In `loadBundledSkills`, after `loadSkills` succeeds:
+
+1. List the folders directly in `<kit>/skills`, leaving out names that start with `.`, which the SDK skips too. Plain files there are ignored.
+2. A folder is served when `catalog.entries` has the URI `skill://jsdd/<folder>/SKILL.md`, with the folder name percent-encoded (`encodeURIComponent`), as the SDK encodes it.
+3. If any folder isn't served, fail with the reason `<folder>: no SKILL.md is served from this folder`, listing every such folder. If there are no entries at all and no such folder, the reason is `no skills found in the bundled kit`.
+
+Both use the existing message: `jsdd-mcp: a bundled skill can't be served: <reason>. Reinstall jsdd-mcp, or rebuild it with npm run build.` The clean-up of the SDK's text also removes "(skipped)", which it uses for a symlink directly under `skills/`.
+
+#### Constitution check
+
+| Article | How the amendment complies |
+| --- | --- |
+| P2 Pinned public kit | Only the names in the bundled `skills/` folder are read. |
+| P4 Client-neutral | Skills are still served unchanged, and no message names a client. |
+| 1 Happy path first | A folder comparison only, with no manifest of expected skills. |
+| 6 Verify current docs | SDK 2.5.0 `SkillCatalog.entries`, read from its shipped types on 2026-12-24. |
+
+#### Test strategy
+
+| Acceptance criterion | Verified by |
+| --- | --- |
+| AC-6, AC-8 (R7) | `test/skills-startup.test.ts`: the existing cases, plus a deleted, a renamed, and no `SKILL.md` at all, and a symlink directly under `skills/`. The new cases prove R7; no AC names them |
+| AC-5 (R5) | `test/skills-security.test.ts`: a directory read that succeeds, and a literal backslash refused, on both eras |
+| (G2) | `npm run check:docs` |
+
+#### Risks
+
+- **A whole skill folder deleted** still isn't noticed: nothing in the bundle lists which skills should be there. An empty or missing `skills/` is caught.
+- **A pin bump that adds a non-skill folder** under `skills/` would stop startup. The startup tests catch it in the bump's own pull request.

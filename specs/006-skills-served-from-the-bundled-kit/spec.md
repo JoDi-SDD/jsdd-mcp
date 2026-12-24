@@ -6,7 +6,7 @@ status: in-progress
 phase: 1
 depends_on: ["005"]
 refs: ["PLAN.md Phase 1: Skills served from the bundled kit", "FR-SKL-01", "FR-SKL-02", "FR-SKL-03", "NFR-SEC-01"]
-updated: 2026-12-15
+updated: 2026-12-24
 ---
 
 # 006 · Skills served from the bundled kit
@@ -114,3 +114,6 @@ A contributor wants CI to prove that the real server's skills pass the Inspector
 - 2026-12-15 R5, AC-5 and Scope name `resources/directory/read`, which the Skills extension serves too (found while planning; clarification only).
 - 2026-12-15 Planned: plan.md and tasks.md (5 tasks); reviewed by sdd-reviewer, findings applied.
 - 2026-12-15 Implementing.
+- 2026-12-24 Verification round 1 found gaps; fixes approved, see verify-report.md.
+- 2026-12-24 Planned amendment A1: T6 to T8 and one Deviation; reviewed by sdd-reviewer, findings applied.
+- 2026-12-24 Implementing amendment A1.
