@@ -26,7 +26,7 @@
 
 ### A1 · Follow-up from verify round 1
 
-- [ ] **T6** Refuse to start when a bundled skill folder isn't served → AC-6, AC-8 (A1/G1)
+- [x] **T6** Refuse to start when a bundled skill folder isn't served → AC-6, AC-8 (A1/G1)
   - files: `src/skills.ts`, `test/skills-startup.test.ts`, `CHANGELOG.md`
   - refs: "Skills module (`src/skills.ts`)", "A1 · Verify round 1", A1-1, A1-2
   - Tests first, on a package copy: `plan/SKILL.md` deleted; `plan/SKILL.md` renamed to `skill.txt`; `kit/skills/` emptied but still there. Each must exit 1 with empty stdout and stderr saying "can't be served"; the first two name `plan`, the third says no skills were found. A symlink directly under `kit/skills/` still exits 1, and stderr doesn't say "skipped".
