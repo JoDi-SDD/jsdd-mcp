@@ -17,8 +17,13 @@ const readme = read('README.md');
 for (const cmd of ['npm ci', 'npm run build', 'npm test']) {
   if (!readme.includes(cmd)) problems.push(`README.md does not document \`${cmd}\``);
 }
+// Spec 006: the README explains the skills startup message, and describes the server as it is.
+if (!readme.includes("a bundled skill can't be served")) problems.push("README.md does not explain the startup message `a bundled skill can't be served`");
+for (const outdated of ['an empty server builds and runs', 'writes one line to stderr']) {
+  if (readme.includes(outdated)) problems.push(`README.md still says "${outdated}"`);
+}
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log('README and constitution document the build and test commands');
+console.log('README and constitution document the build and test commands, and the README the skills startup check');

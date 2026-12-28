@@ -2,7 +2,7 @@
 
 An MCP server for [JoDi-SDD](https://github.com/JoDi-SDD/JoDi-SDD), the spec-driven development kit. It delivers the kit to any MCP client: the kit's skills served over the Skills extension, and its rules enforced in tools, so the model changes spec state only through checks the server runs.
 
-> **Not usable yet.** This repository is being set up. What it will do is in [docs/intent.md](docs/intent.md) and [PLAN.md](PLAN.md); an empty server builds and runs, but it has no tools yet and nothing is released.
+> **Not usable yet.** This repository is being set up. What it will do is in [docs/intent.md](docs/intent.md) and [PLAN.md](PLAN.md); the server builds, runs, and serves the kit's skills, but it has no tools yet and nothing is released.
 
 ## How it relates to the kit
 
@@ -42,7 +42,7 @@ The kit release the server bundles is set in `kit-pin.json` (version, tarball UR
 
 ## Startup check
 
-Before it answers anything, the server checks the kit bundled in its own package and runs its `bin/jsdd version --json`. It never uses another copy of the kit. If the check fails, the server exits with code 1 and writes one line to stderr, which your MCP client shows in its server log:
+Before it answers anything, the server checks the kit bundled in its own package and runs its `bin/jsdd version --json`. Then it loads the bundled skills. It never uses another copy of the kit. If either step fails, the server exits with code 1 and writes a message to stderr, which your MCP client shows in its server log:
 
 | Message starts with | Meaning and fix |
 | --- | --- |
@@ -50,6 +50,7 @@ Before it answers anything, the server checks the kit bundled in its own package
 | `bash is required` | No `bash` was found. On Windows, install Git for Windows (Git Bash). |
 | `could not read the bundled kit version` | `bin/jsdd` failed. The lines after the message are its own output; a missing `jq` shows up here. |
 | `the bundled kit is version X, but this jsdd-mcp was built for kit Y` | The bundle doesn't match the version this server was built and tested with. Reinstall, or rebuild. |
+| `a bundled skill can't be served` | A skill in the bundle is damaged or missing its `SKILL.md`. The message names the skill and the problem. Reinstall `jsdd-mcp`, or run `npm run build` in a checkout. |
 
 ## License
 
