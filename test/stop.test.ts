@@ -139,21 +139,42 @@ test('a server killed while idle or during a check loses no claim and ticks only
 });
 
 test('a server killed during a claim leaves a whole claim or none, and blocks nobody', async () => {
-  // AC-15, at ten moments of the claim
+  // AC-15, at ten moments of a claim
   const rounds = 10;
-  const project = workProject(Array.from({ length: rounds * 2 }, () => ({ check: 'true', parallel: true })));
+  const project = workProject(Array.from({ length: rounds * 2 + 1 }, () => ({ check: 'true', parallel: true })));
   const tmp = tempDir('jsdd-server-tmp-');
-  for (let n = 1; n <= rounds; n++) {
+  const start = async () => {
     const client = await connect(eras[1], { cwd: project, env: { TMPDIR: tmp, TEMP: tmp, TMP: tmp } });
-    const claim = client.callTool({ name: 'claim_task', arguments: { spec: '001', task: `T${n}` } }).catch(() => {});
-    await sleep(n * 15);
+    await client.listTools(); // until it answers, the server may still be starting
+    return client;
+  };
+  const claimBy = (client: Client, n: number) => client.callTool({ name: 'claim_task', arguments: { spec: '001', task: `T${n}` } });
+
+  const timed = await start();
+  const began = performance.now();
+  await claimBy(timed, rounds * 2 + 1);
+  const claimMs = performance.now() - began;
+  await timed.close();
+
+  let hits = 0;
+  for (let n = 1; n <= rounds; n++) {
+    const client = await start();
+    let answered = false;
+    const claim = claimBy(client, n).then(
+      () => (answered = true),
+      () => {},
+    );
+    await sleep((n * claimMs) / rounds);
     kill(client);
     await claim;
     await client.close();
+    const mine = () => claims(project).filter((c) => c.task === `T${n}`);
     // The claim goes on after the server is gone, and holds the spec's lock for a moment.
+    for (const end = performance.now() + 5000; mine().length === 0 && performance.now() < end; ) await sleep(50);
     await until('no lock is left', () => locks(project).length === 0);
     jsdd(project, 'other', 'claim', '001', `T${rounds + n}`);
-    const mine = claims(project).filter((c) => c.task === `T${n}`);
-    assert.ok(mine.length === 0 || mine[0].owner, 'a claim has its owner');
+    for (const { owner } of mine()) assert.match(owner, /^[0-9a-f-]{36}$/, "a whole claim has its server's session");
+    if (!answered && mine().length === 1) hits++;
   }
+  assert.ok(hits > 0, `a server was killed before it answered, and its claim was still made (a claim takes ${Math.round(claimMs)} ms)`);
 });

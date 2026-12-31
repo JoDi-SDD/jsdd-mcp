@@ -66,7 +66,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
 
 ### A1 · Follow-up from verify round 1
 
-- [ ] **T11** Kill the server during a claim, not before it → AC-15 (A1/G1)
+- [x] **T11** Kill the server during a claim, not before it → AC-15 (A1/G1)
   - files: `test/stop.test.ts`
   - refs: "A1 · Verify round 1", "Tests", D2, D3, DEC-21
   - Test only. After `connect`, wait for `listTools`, then time one claim. For a server that died before it answered, wait for its claim to appear (up to 5 s) before asking for the locks: the kit may not have started yet. A whole claim has the kind of owner a server has, a UUID. See the new assertion fail with the old timing first.
