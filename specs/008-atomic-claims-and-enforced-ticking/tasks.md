@@ -68,22 +68,22 @@ Every task: write its tests first and see them fail. stdout carries only protoco
 
 | Acceptance criterion | Result | Evidence (test, command output, manual check) |
 | --- | --- | --- |
-| AC-1 | | |
-| AC-2 | | |
-| AC-3 | | |
-| AC-4 | | |
-| AC-5 | | |
-| AC-6 | | |
-| AC-7 | | |
-| AC-8 | | |
-| AC-9 | | |
-| AC-10 | | |
-| AC-11 | | |
-| AC-12 | | |
-| AC-13 | | |
-| AC-14 | | |
-| AC-15 | | |
-| AC-16 | | |
-| AC-17 | | |
-| AC-18 | | |
-| AC-19 | | |
+| AC-1 | pass | `test/claim.test.ts` "claims a named task…" (legacy, modern): owner compared with `jsdd claims` |
+| AC-2 | pass | `test/claim.test.ts` "refuses a task that waits…" (legacy, modern): four refusals with the kit's reason, no claim made |
+| AC-3 | pass | `test/claim.test.ts` "without a task, claims the next one…" (legacy, modern) |
+| AC-4 | pass | `test/claim.test.ts` "of three sessions that claim a task at once…": 20 rounds, two servers and `bin/jsdd` |
+| AC-5 | pass | `test/claim.test.ts` "claims a named task…": second claim answers `already_yours` |
+| AC-6 | pass | `test/release.test.ts` "claims and releases are shared…": local and remote mode, both ways, both eras |
+| AC-7 | pass | `test/tick.test.ts` "a passing check ticks…" (legacy, modern) |
+| AC-8 | pass | `test/tick.test.ts` "refuses a task that is unclaimed…" (legacy, modern): no marker file, so no check ran |
+| AC-9 | pass | `test/tick.test.ts` "a failing check returns…" (legacy, modern): exit 3, both outputs, 1000 lines cut |
+| AC-10 | pass | `test/tick.test.ts` "a manual check, or none…" (legacy, modern) |
+| AC-11 | pass on macOS | `test/stop.test.ts` limit and cancel (legacy, modern). Linux and Windows: pending CI. See G2, G3 |
+| AC-12 | pass | `test/project.test.ts`; `test/tick.test.ts` "a bad time limit…" (legacy, modern) |
+| AC-13 | pass | `test/stop.test.ts` "a cancelled call…, and status is answered…" (legacy, modern) |
+| AC-14 | pass | `test/release.test.ts` "releases only a claim of its own session" (legacy, modern) |
+| AC-15 | unproven | Idle and during a check: `test/stop.test.ts`, pass. During a claim: the test kills the server before the claim starts (G1) |
+| AC-16 | pass | `test/tools.test.ts` "…refuse a spec or task the kit can't read…" (legacy, modern); weak assertion (G4) |
+| AC-17 | pass | `test/tools.test.ts` "…report a missing project…" (legacy, modern) and the silent kit |
+| AC-18 | pass | `test/tools.test.ts` "…declared as changing the project…" (legacy, modern) |
+| AC-19 | pass on macOS | `npm run gate:inspector`: 5 work tool steps on each era; failure path in `npm run test:inspector` (5 pass). Linux and Windows: pending CI |
