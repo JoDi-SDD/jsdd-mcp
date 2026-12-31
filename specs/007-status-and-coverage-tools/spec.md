@@ -2,7 +2,7 @@
 id: 007
 title: "Status and coverage tools"
 type: feature
-status: in-progress
+status: done
 phase: 1
 depends_on: ["005"]
 refs: ["PLAN.md Phase 1: Status and coverage tools", "FR-STAT-01", "FR-STAT-02", "FR-STAT-03"]
@@ -129,3 +129,4 @@ An agent calls a tool in a folder that has no `specs/`.
 - 2026-12-31 Verification round 1 found gaps; fixes approved (by JoDi27), see verify-report.md.
 - 2026-12-31 Planned the gap from round 1 as amendment A1 (task T7).
 - 2026-12-31 Implementing amendment A1 (reviewed by sdd-reviewer, findings applied).
+- 2026-12-31 Done: verification round 2 converged; FR-STAT-01 to 03 merged into docs/capabilities/stat.md.
