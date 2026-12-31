@@ -1,10 +1,13 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { evaluateKit, findBash, jsddScript, missingBundleItems, pinnedVersion, type JsddRun } from '../src/kit.ts';
-import { cleanup, tempDir } from './helpers/package-copy.ts';
+import {
+  askKit, evaluateKit, findBash, jsddScript, missingBundleItems, pinnedVersion, readAnswer, runJsddAsync,
+  type JsddRun, type KitAnswer, type KitContext,
+} from '../src/kit.ts';
+import { cleanup, tempDir, writeScript } from './helpers/package-copy.ts';
 
 after(cleanup);
 
@@ -90,7 +93,7 @@ function message(f: Parameters<typeof evaluateKit>[0]): string {
 }
 
 test('evaluateKit: passes when the reported version is the pinned one', () => {
-  assert.deepEqual(evaluateKit({ ...base, run: run({ stdout: json('1.0.0-pin') }) }), { ok: true, version: '1.0.0-pin' }); // kit-version-check: allow
+  assert.deepEqual(evaluateKit({ ...base, run: run({ stdout: json('1.0.0-pin') }) }), { ok: true, version: '1.0.0-pin', bash: '/bin/bash' }); // kit-version-check: allow
 });
 
 test('evaluateKit: names missing items and says to reinstall', () => {
@@ -134,4 +137,118 @@ test('evaluateKit: a different version names both and says to reinstall', () => 
   assert.match(m, /version 0\.0\.0-other/);
   assert.match(m, /built for kit 1\.0\.0-pin/);
   assert.match(m, /Reinstall jsdd-mcp/);
+});
+
+// Asking the kit for a JSON answer (spec 007, AC-10).
+
+const ask = (r: Partial<JsddRun>) => readAnswer(run(r));
+const document = { schema: 'jsdd.status/1', jsdd: '1.0.0-pin', ok: true, exit: 0, data: { specs: [] }, warnings: [], errors: [] }; // kit-version-check: allow
+
+function failure(r: KitAnswer): string {
+  assert.equal(r.ok, false);
+  return r.ok ? '' : r.message;
+}
+
+test('readAnswer: a good answer is returned whole', () => {
+  assert.deepEqual(ask({ stdout: JSON.stringify(document) }), { ok: true, answer: document });
+});
+
+test('readAnswer: a refusal gives the kit\'s own messages, also when stderr has text', () => {
+  const stdout = JSON.stringify({ ...document, ok: false, exit: 1, errors: [{ message: 'no specs/ folder' }, { message: 'second' }] });
+  assert.equal(failure(ask({ status: 1, stdout, stderr: 'noise' })), 'no specs/ folder; second');
+});
+
+test('readAnswer: a failure without a JSON answer gives the exit code and the last 20 lines', () => {
+  const stderr = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join('\n');
+  const m = failure(ask({ status: 3, stderr, stdout: 'out' }));
+  assert.match(m, /^bin\/jsdd failed \(exit 3\):\nline 11\n/);
+  assert.match(m, /line 30$/);
+  assert.match(failure(ask({ status: 3, stdout: 'only stdout' })), /only stdout$/);
+  assert.equal(failure(ask({ status: 3 })), 'bin/jsdd failed (exit 3)');
+});
+
+test('readAnswer: a kit that could not start gives the reason', () => {
+  assert.equal(failure(ask({ status: null, stderr: 'spawn EACCES' })), 'bin/jsdd failed:\nspawn EACCES');
+});
+
+for (const [what, stdout] of [
+  ['text', 'not json'],
+  ['no output', ''],
+  ['null', 'null'],
+  ['a list', '[]'],
+  ['no data', JSON.stringify({ ...document, data: undefined })],
+  ['a list as data', JSON.stringify({ ...document, data: [] })],
+  ['no schema', JSON.stringify({ ...document, schema: undefined })],
+  ['warnings that are not a list of texts', JSON.stringify({ ...document, warnings: [1] })],
+  ['ok: false without errors', JSON.stringify({ ...document, ok: false })],
+] as const) {
+  test(`readAnswer: exit 0 with ${what} can't be read`, () => {
+    assert.match(failure(ask({ stdout })), /^bin\/jsdd gave an answer that can't be read/);
+  });
+}
+
+test('readAnswer: a timeout says how long it waited', () => {
+  assert.equal(failure(readAnswer(run({ status: null, timedOut: true }), 30_000)), 'bin/jsdd did not answer within 30 s');
+});
+
+/** A context whose fake bin/jsdd runs `body`. */
+function context(body: string, more: Partial<KitContext> = {}): KitContext {
+  const kit = bundle();
+  writeScript(join(kit, 'bin', 'jsdd'), body);
+  const bash = findBash(process.env, process.platform);
+  assert.ok(bash, 'bash found');
+  return { bash, kit, project: tempDir('jsdd project '), sessionId: 'server-session', ...more };
+}
+
+test('runJsddAsync: runs in the project folder with the arguments and the server\'s session, and no redirecting variable', async () => {
+  const decoys = { JSDD_SESSION_ID: 'inherited', SDD_ROOT: '/decoy', GIT_DIR: '/decoy', GIT_WORK_TREE: '/decoy', GIT_COMMON_DIR: '/decoy' };
+  const before = { ...process.env };
+  const ctx = context('touch here; printf "%s|" "$@" "$JSDD_SESSION_ID" "$SDD_ROOT" "$GIT_DIR" "$GIT_WORK_TREE" "$GIT_COMMON_DIR"; echo err >&2; exit 4');
+  try {
+    Object.assign(process.env, decoys);
+    const r = await runJsddAsync(ctx, ['status', '--json']);
+    assert.deepEqual({ ...r, stderr: r.stderr.trim() }, { status: 4, stdout: 'status|--json|server-session|||||', stderr: 'err', timedOut: false });
+  } finally {
+    for (const k of Object.keys(decoys)) {
+      if (before[k] === undefined) delete process.env[k];
+      else process.env[k] = before[k];
+    }
+  }
+  assert.ok(existsSync(join(ctx.project, 'here')), 'ran in the project folder');
+});
+
+test('runJsddAsync: a character split over two writes is decoded whole', async () => {
+  const r = await runJsddAsync(context("printf '\\303'; sleep 0.3; printf '\\251'"), []);
+  assert.equal(r.stdout, 'é');
+});
+
+test('runJsddAsync: gives up on a kit that never answers, though its child still holds the pipes', async () => {
+  // `cd /` keeps the leftover sleep out of the temp folders, which Windows could not delete otherwise.
+  const ctx = context('cd /\nsleep 5\necho late', { timeoutMs: 500 });
+  const start = performance.now();
+  const r = await runJsddAsync(ctx, []);
+  assert.ok(performance.now() - start < 4000, 'did not wait for the child');
+  assert.equal(r.timedOut, true);
+  assert.match(failure(await askKit(ctx, [])), /did not answer within 0\.5 s \(project folder: /);
+});
+
+test('askKit: a missing project folder, or a file, is named and nothing is run', async () => {
+  const ctx = context('echo should not run');
+  const missing = join(ctx.project, 'missing');
+  assert.equal(failure(await askKit({ ...ctx, project: missing }, [])), `the project folder ${missing} does not exist or is not a folder`);
+  const file = join(ctx.project, 'file');
+  writeFileSync(file, '');
+  assert.match(failure(await askKit({ ...ctx, project: file }, [])), /is not a folder$/);
+});
+
+test('askKit: a failure names the project folder once', async () => {
+  const ctx = context('echo broken >&2; exit 2');
+  assert.equal(failure(await askKit(ctx, [])), `bin/jsdd failed (exit 2):\nbroken (project folder: ${ctx.project})`);
+  const named = context('echo "bad: $JSDD_TEST_FOLDER" >&2; exit 2');
+  process.env.JSDD_TEST_FOLDER = named.project;
+  try {
+    assert.equal(failure(await askKit(named, [])), `bin/jsdd failed (exit 2):\nbad: ${named.project}`);
+  } finally {
+    delete process.env.JSDD_TEST_FOLDER;
+  }
 });

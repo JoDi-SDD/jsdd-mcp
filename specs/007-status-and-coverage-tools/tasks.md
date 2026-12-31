@@ -4,7 +4,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
 
 ## Tasks
 
-- [ ] **T1** Ask the bundled kit for a JSON answer without blocking the server → AC-10
+- [x] **T1** Ask the bundled kit for a JSON answer without blocking the server → AC-10
   - files: `src/kit.ts`, `test/kit.test.ts`
   - refs: "Kit adapter (`src/kit.ts`)", "What was tried", "Tests", D2, D5, D6
   - Adds `runJsddAsync`, `readAnswer` and `askKit`, and `bash` in `checkKit`'s success result. The timeout test's fake kit runs `cd /`, then `sleep 5` without `exec`. `test/package-copy.test.ts` proves `kit.test.ts` still leaves its temp folder empty.

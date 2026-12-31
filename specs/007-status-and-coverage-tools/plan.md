@@ -156,4 +156,8 @@ The README gains a "Tools" section: both tools, the filters, the project folder 
 
 ## Deviations
 
+| Task | Difference | Why |
+| --- | --- | --- |
+| T1 | `readAnswer` takes the timeout as an optional second argument, and also refuses an answer without a text `schema` or a list of texts as `warnings` | The message states the seconds waited. Both fields are required by the tools' output schema, so an answer without them would fail in the SDK instead of giving the error of R9. |
+
 ## Amendments
