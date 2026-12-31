@@ -46,7 +46,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - After a kill during a claim, wait for the lock to go before asserting. After a kill during a check, wait for the check to end, then the box is ticked only if it passed.
   - check: `npm run test:file -- test/stop.test.ts test/package-copy.test.ts`
 
-- [ ] **T8** Prove bad arguments, failures and declarations of the three tools → AC-16, AC-17, AC-18
+- [x] **T8** Prove bad arguments, failures and declarations of the three tools → AC-16, AC-17, AC-18
   - files: `test/tools.test.ts`, and `src/` where a case fails
   - refs: "Tools (`src/tools.ts`)", "Kit adapter (`src/kit.ts`)", "Check time limit (`src/project.ts`)", "Tests"
   - The silent kit runs in memory with a short `timeoutMs` and `checkLimit`, like the existing case.
