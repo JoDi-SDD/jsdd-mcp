@@ -128,6 +128,51 @@ export function makeProject(prefix?: string): string {
   return dir;
 }
 
+/** One task of a workProject(): its check command, or what a person checks, or neither. */
+export interface WorkTask {
+  check?: string;
+  manual?: string;
+  ticked?: boolean;
+  /** Can run next to the parallel tasks beside it. */
+  parallel?: boolean;
+}
+
+const TASKS_FILE = join('specs', '001-work', 'tasks.md');
+
+/** A project with one planned spec, 001, whose tasks T1, T2, … are the ones given. */
+export function workProject(tasks: WorkTask[], prefix?: string): string {
+  const dir = emptyRepo(prefix);
+  writeSpec(dir, '001', 'work', 'planned');
+  const blocks = tasks.map(({ check, manual, ticked, parallel }, i) => {
+    const how = check !== undefined ? `\n  - check: \`${check}\`` : manual !== undefined ? `\n  - check: manual: ${manual}` : '';
+    return `- [${ticked ? 'x' : ' '}] **T${i + 1}**${parallel ? ' [P]' : ''} Task ${i + 1}${how}\n`;
+  });
+  writeFileSync(join(dir, TASKS_FILE), `# 001\n\n## Tasks\n\n${blocks.join('\n')}`);
+  return dir;
+}
+
+/** Whether a task's box is ticked on disk. */
+export function isTicked(project: string, task: string): boolean {
+  const box = readFileSync(join(project, TASKS_FILE), 'utf8').match(new RegExp(`^- \\[(.)\\] \\*\\*${task}\\*\\*`, 'm'));
+  assert.ok(box, `${task} is in tasks.md`);
+  return box[1] === 'x';
+}
+
+/** The project's claims as the bundled bin/jsdd lists them. */
+export function claims(project: string): Array<{ task: string; owner: string; done: boolean }> {
+  return kitAnswer(project, 'claims').data.claims.map((c: any) => ({ task: c.task, owner: c.owner, done: c.done }));
+}
+
+/** Call a tool that the kit must refuse: the message, all of its text, and the kit's data if it gave any. */
+export async function callRefused(client: Client, name: string, args: Record<string, unknown>): Promise<{ message: string; text: string; data: any }> {
+  const r = await client.callTool({ name, arguments: args });
+  assert.equal(r.isError, true, `${name} fails: ${JSON.stringify(r)}`);
+  const texts = (r.content as Array<{ text: string }>).map((c) => c.text);
+  if (r.structuredContent) assert.deepEqual(JSON.parse(texts[1]), r.structuredContent, 'the data is in the text too');
+  else assert.equal(texts.length, 1);
+  return { message: texts[0], text: texts.join('\n'), data: (r.structuredContent as KitDocument | undefined)?.data };
+}
+
 export interface ServerOptions {
   cwd: string;
   env?: Record<string, string>;

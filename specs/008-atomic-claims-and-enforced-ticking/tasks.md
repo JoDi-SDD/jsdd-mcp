@@ -16,7 +16,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - Pure functions, plus the call to them in `askKit`. Use the six kit texts of "What was tried" as cases.
   - check: `npm run test:file -- test/texts.test.ts test/kit.test.ts`
 
-- [ ] **T3** Serve `claim_task` → AC-1, AC-2, AC-3, AC-4, AC-5
+- [x] **T3** Serve `claim_task` → AC-1, AC-2, AC-3, AC-4, AC-5
   - files: `src/tools.ts`, `test/claim.test.ts`, `test/helpers/project.ts`, `test/tools.test.ts`, `test/skills.test.ts`, `test/package-copy.test.ts`
   - refs: "Tools (`src/tools.ts`)", "Texts (`src/texts.ts`)", "Kit adapter (`src/kit.ts`)", "Tests", D2, D4, D5, DEC-10
   - Adds `workProject`. In `tools.test.ts`, pick the two read-only tools by name and compare counts with the first `tools/list` answer, so later tools don't break it.

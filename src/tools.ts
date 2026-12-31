@@ -1,9 +1,10 @@
 // The server's tools. Each one asks the bundled kit through the adapter in kit.ts and returns the
 // kit's own answer: no rule is worked out here (constitution P1).
 import { fromJsonSchema, type CallToolResult, type McpServer } from '@modelcontextprotocol/server';
-import { askKit, type KitContext, type KitJson } from './kit.ts';
+import { askKit, type KitAnswer, type KitContext, type KitJson } from './kit.ts';
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
+const CHANGES_CLAIMS = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
 
 /** The kit's JSON document. What `data` holds is described by the kit, under the name in `schema`. */
 const KIT_ANSWER = fromJsonSchema<Record<string, unknown>>({
@@ -39,6 +40,22 @@ const COVERAGE_FILTERS = fromJsonSchema<CoverageFilters>({
   additionalProperties: false, // a misspelled filter must not return the full list
 });
 
+interface TaskArgs {
+  spec: string;
+  task: string;
+}
+
+// The forms the kit reads (`8` is 008, `t2` is T2). Whether the spec or task exists, the kit decides.
+const SPEC = { type: 'string', pattern: '^[0-9]+$', description: 'Spec ID, such as 003' };
+const TASK = { type: 'string', pattern: '^[Tt]*[0-9]+$' };
+
+const CLAIM_ARGS = fromJsonSchema<Partial<TaskArgs> & Pick<TaskArgs, 'spec'>>({
+  type: 'object',
+  properties: { spec: SPEC, task: { ...TASK, description: 'Task ID, such as T2. Leave it out for the next task that can start' } },
+  required: ['spec'],
+  additionalProperties: false,
+});
+
 function coverageArgs(f: CoverageFilters): string[] {
   return [
     ...(f.phase === undefined ? [] : ['--phase', String(f.phase)]),
@@ -53,7 +70,16 @@ function success(answer: KitJson): CallToolResult {
 }
 
 function failure(what: string, message: string): CallToolResult {
-  return { isError: true, content: [{ type: 'text', text: `Could not get ${what}: ${message}` }] };
+  return { isError: true, content: [{ type: 'text', text: `Could not ${what}: ${message}` }] };
+}
+
+/** The result of a call that the kit may refuse: its data goes with the refusal, as text too. */
+function verdict(what: string, r: KitAnswer): CallToolResult {
+  if (r.ok) return success(r.answer);
+  const failed = failure(what, r.message);
+  if (!r.answer) return failed;
+  const { structuredContent, content } = success(r.answer);
+  return { ...failed, structuredContent, content: [...failed.content, ...content] };
 }
 
 function namesCommand(text: unknown): boolean {
@@ -94,7 +120,7 @@ export function registerTools(server: McpServer, ctx: KitContext): void {
     },
     async () => {
       const r = await askKit(ctx, ['status', '--json']);
-      return r.ok ? success(neutralNextSteps(r.answer)) : failure('the project status', r.message);
+      return r.ok ? success(neutralNextSteps(r.answer)) : failure('get the project status', r.message);
     },
   );
 
@@ -113,7 +139,27 @@ export function registerTools(server: McpServer, ctx: KitContext): void {
     },
     async (filters) => {
       const r = await askKit(ctx, ['coverage', '--json', ...coverageArgs(filters)]);
-      return r.ok ? success(r.answer) : failure('the requirement coverage', r.message);
+      return r.ok ? success(r.answer) : failure('get the requirement coverage', r.message);
     },
+  );
+
+  server.registerTool(
+    'claim_task',
+    {
+      title: 'Claim a task',
+      description:
+        "Claim a task of a spec for this session, before working on it, so that no other session works on it too. " +
+        'Without task it claims the next task that can start; data.task says which. ' +
+        'data.outcome is claimed, or already_yours when this session held the task before this call, perhaps for another helper. ' +
+        'If it is refused, the error says who holds the task or what it waits on.',
+      inputSchema: CLAIM_ARGS,
+      outputSchema: KIT_ANSWER,
+      annotations: CHANGES_CLAIMS,
+    },
+    async ({ spec, task }) =>
+      verdict(
+        task ? `claim ${spec} ${task}` : `claim the next task of ${spec}`,
+        await askKit(ctx, ['claim', spec, task ?? 'next', '--json'], { kind: 'change' }),
+      ),
   );
 }
