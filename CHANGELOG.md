@@ -24,3 +24,4 @@
 - Spec 007 Status and coverage tools drafted (FR-STAT-01 to 03). FR-STAT-03 is new: the server works on the project in the folder it is started in, or in the one its launch configuration names.
 - Spec 007 planned (6 tasks). DEC-20: the `JSDD_MCP_PROJECT` environment variable names the project folder.
 - Tools (spec 007): `get_status` returns the project's spec board and `get_coverage` its requirement coverage, with the kit's four filters, both as the bundled `bin/jsdd` reports them. Next-step texts that name a slash command are left out; the neutral skill and spec stay. The server works on the folder it is started in, or on the one in `JSDD_MCP_PROJECT`. The Inspector gate calls both tools on both protocol eras.
+- Spec 007 closed: FR-STAT-01 to 03 done, recorded in `docs/capabilities/stat.md`. Variables that would point the kit or git at another project (such as `SDD_ROOT`, `SDD_REQUIREMENTS` or `GIT_DIR`) are ignored by the tools.

@@ -58,7 +58,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
 | AC-5 | pass | `test/coverage.test.ts` "returns the kit's coverage for every filter" (legacy, modern), case without filters |
 | AC-6 | pass | Same test: each filter alone, all four together, and an unknown ID with the warning `no requirements in scope` |
 | AC-7 | pass | `test/coverage.test.ts` "refuses a filter value…" (legacy, modern): 7 bad values name the filter; the marker file shows the kit did not run |
-| AC-8 | fail | `test/tools.test.ts` "both tools report on the start folder's project…" passes on both eras (space in the path, subfolder, decoy `SDD_ROOT`, `GIT_DIR`, `GIT_WORK_TREE`), but its decoys are incomplete: with `SDD_REQUIREMENTS` naming another project's file, `get_coverage` returned that project's rows (verify-report G1) |
+| AC-8 | pass | `test/tools.test.ts` "both tools report on the start folder's project…" (legacy, modern): space in the path, a subfolder with its own `specs/`, and five decoy variables plus `GIT_CEILING_DIRECTORIES`; `test/kit.test.ts`: none of the six reaches the kit. Failed in round 1 (G1), fixed by T7; each new variable alone fails the test when it is not removed |
 | AC-9 | pass | `test/tools.test.ts` "without a kit project…" (legacy, modern): no `specs/`, and a missing folder |
 | AC-10 | pass | `test/tools.test.ts` failing, refusing and unreadable kits (legacy, modern), and one that never answers (in memory, 500 ms); `test/kit.test.ts` `readAnswer`, `runJsddAsync`, `askKit` |
 | AC-11 | pass | `test/tools.test.ts` "both tools change nothing…" (legacy, modern): sha256 of every file, `.git` included, and the claims, before and after. Adding `--write` fails it |
