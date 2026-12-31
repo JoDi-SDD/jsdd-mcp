@@ -59,7 +59,7 @@ export async function askKit(ctx: KitContext, args: string[], options?: RunOptio
 | Kind | Used by | When the time is up | When the client cancels |
 | --- | --- | --- | --- |
 | `read` (default) | `get_status`, `get_coverage` | as today: bash is killed | nothing |
-| `change` | `claim_task`, `release_claim` | the server stops waiting: pipes destroyed, child `unref`ed, never killed. Message: `bin/jsdd did not answer within <n> s; it may still finish, so check the project status before trying again` | nothing: the command finishes |
+| `change` | `claim_task`, `release_claim` | the server stops waiting: child and pipes `unref`ed, still read, never killed. Message: `bin/jsdd did not answer within <n> s; it may still finish, so check the project status before trying again` | nothing: the command finishes |
 | `check` | `tick_task` | `stopGroup`, then resolve with `timedOut` | `stopGroup`, then resolve with `cancelled` |
 
 An already aborted `signal` resolves with `cancelled` without starting anything.
@@ -204,5 +204,6 @@ README "Tools": the three tools, what a refusal looks like, manual checks, `JSDD
 
 | Task | Difference | Why |
 | --- | --- | --- |
+| T1 | A `change` that runs late keeps its pipes open and read; the plan first said they are destroyed | A command that writes to a closed pipe is ended by it, which would be the stop that DEC-21 rules out |
 
 ## Amendments

@@ -7,6 +7,7 @@ import {
   askKit, evaluateKit, findBash, jsddScript, missingBundleItems, pinnedVersion, readAnswer, runJsddAsync,
   type JsddRun, type KitAnswer, type KitContext,
 } from '../src/kit.ts';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { cleanup, tempDir, writeScript } from './helpers/package-copy.ts';
 
 after(cleanup);
@@ -254,4 +255,30 @@ test('askKit: a failure names the project folder once', async () => {
   } finally {
     delete process.env.JSDD_TEST_FOLDER;
   }
+});
+
+test('readAnswer: a refusal keeps the kit\'s data, when it gave any', () => {
+  const refused = { ...document, ok: false, exit: 6, data: { outcome: 'held_by_other' }, errors: [{ message: 'taken' }] };
+  assert.deepEqual(ask({ status: 6, stdout: JSON.stringify(refused) }), { ok: false, message: 'taken', answer: refused });
+  assert.deepEqual(ask({ status: 1, stdout: JSON.stringify({ ...refused, data: null }) }), { ok: false, message: 'taken' });
+});
+
+test('askKit: a refusal with data does not name the project folder', async () => {
+  const refused = JSON.stringify({ ...document, ok: false, exit: 1, errors: [{ message: 'taken' }] });
+  assert.equal(failure(await askKit(context(`echo '${refused}'; exit 1`), [], { kind: 'change' })), 'taken');
+});
+
+test('askKit: a change that takes too long is left to finish, and the message says so', async () => {
+  // DEC-21. `cd /` keeps the leftover command out of the temp folders.
+  const marker = join(tempDir('jsdd-marker-'), 'finished');
+  const ctx = context(`cd /\nsleep 1.5\necho late\n: > "${marker.replace(/\\/g, '/')}"`, { timeoutMs: 300 });
+  const start = performance.now();
+  assert.match(
+    failure(await askKit(ctx, [], { kind: 'change' })),
+    /^bin\/jsdd did not answer within 0\.3 s; it may still finish, so check the project status before trying again/,
+  );
+  assert.ok(performance.now() - start < 1400, 'did not wait for it');
+  assert.ok(!existsSync(marker));
+  for (let i = 0; i < 50 && !existsSync(marker); i++) await sleep(100);
+  assert.ok(existsSync(marker), 'the command finished on its own');
 });

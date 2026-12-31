@@ -110,7 +110,15 @@ export interface KitJson {
   [field: string]: unknown;
 }
 
-export type KitAnswer = { ok: true; answer: KitJson } | { ok: false; message: string };
+/** A failure keeps the kit's document when the kit refused and gave data for it. */
+export type KitAnswer = { ok: true; answer: KitJson } | { ok: false; message: string; answer?: KitJson };
+
+/** `change` commands write claims: one is never stopped partway, since that can leave a lock behind (DEC-21). */
+export type RunKind = 'read' | 'change';
+
+export interface RunOptions {
+  kind?: RunKind;
+}
 
 /** Variables that would make the kit or git work on another project than the folder it runs in. */
 const REDIRECTING = new Set(['SDD_ROOT', 'SDD_REQUIREMENTS', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_CEILING_DIRECTORIES']);
@@ -125,13 +133,17 @@ function kitEnv(sessionId: string): NodeJS.ProcessEnv {
   return env;
 }
 
-/** Run the bundled bin/jsdd in the project folder without blocking the server. Never rejects. */
-export function runJsddAsync(ctx: KitContext, args: string[]): Promise<JsddRun> {
+/**
+ * Run the bundled bin/jsdd in the project folder without blocking the server. Never rejects.
+ * It runs detached, so that a killed server doesn't take a claim down with it, halfway (DEC-21).
+ */
+export function runJsddAsync(ctx: KitContext, args: string[], { kind = 'read' }: RunOptions = {}): Promise<JsddRun> {
   return new Promise((resolve) => {
     const child = spawn(ctx.bash, [jsddScript(ctx.kit), ...args], {
       cwd: ctx.project,
       env: kitEnv(ctx.sessionId),
       stdio: ['ignore', 'pipe', 'pipe'],
+      detached: true,
       windowsHide: true,
     });
     const out: Buffer[] = [];
@@ -141,11 +153,16 @@ export function runJsddAsync(ctx: KitContext, args: string[]): Promise<JsddRun> 
       const stderr = Buffer.concat(err).toString('utf8');
       resolve({ status, stdout: Buffer.concat(out).toString('utf8'), stderr: stderr || problem, timedOut });
     };
-    // A child of bash may outlive it and hold the pipes, so a timeout doesn't wait for `close`.
+    const pipes = [child.stdout, child.stderr] as Array<typeof child.stdout & { unref(): void }>;
     const timer = setTimeout(() => {
-      child.kill('SIGKILL');
-      child.stdout.destroy();
-      child.stderr.destroy();
+      if (kind === 'change') {
+        // Left to finish. Its pipes stay open and read, since writing to a closed one would end it.
+        for (const p of [child, ...pipes]) p.unref();
+      } else {
+        // A child of bash may outlive it and hold the pipes, so a timeout doesn't wait for `close`.
+        child.kill('SIGKILL');
+        for (const p of pipes) p.destroy();
+      }
       finish(null, true);
     }, ctx.timeoutMs ?? TIMEOUT_MS);
     child.stdout.on('data', (d: Buffer) => out.push(d));
@@ -173,27 +190,36 @@ function isKitJson(v: Record<string, unknown>): v is KitJson {
 }
 
 /** Turn a run into the kit's answer or one error message. Pure, so every outcome is unit-tested. */
-export function readAnswer(run: JsddRun, timeoutMs = TIMEOUT_MS): KitAnswer {
-  if (run.timedOut) return { ok: false, message: `bin/jsdd did not answer within ${timeoutMs / 1000} s` };
+export function readAnswer(run: JsddRun, timeoutMs = TIMEOUT_MS, kind: RunKind = 'read'): KitAnswer {
+  if (run.timedOut) {
+    const late = kind === 'change' ? '; it may still finish, so check the project status before trying again' : '';
+    return { ok: false, message: `bin/jsdd did not answer within ${timeoutMs / 1000} s${late}` };
+  }
   const document = parseObject(run.stdout);
   if (run.status === 0 && document?.ok === true && isKitJson(document)) return { ok: true, answer: document };
   const errors = Array.isArray(document?.errors) ? (document.errors as unknown[]) : [];
   const messages = errors.map((e) => (isObject(e) ? e.message : undefined)).filter((m) => typeof m === 'string' && m);
-  if (messages.length) return { ok: false, message: messages.join('; ') };
+  if (messages.length) {
+    const refusal = document && isKitJson(document) ? { answer: document } : {};
+    return { ok: false, message: messages.join('; '), ...refusal };
+  }
   const what =
     run.status === 0 ? "gave an answer that can't be read" : run.status === null ? 'failed' : `failed (exit ${run.status})`;
   const out = tail(run.stderr.trim() ? run.stderr : run.stdout);
   return { ok: false, message: `bin/jsdd ${what}${out ? `:\n${out}` : ''}` };
 }
 
-/** Ask the bundled kit about the project. Every failure message names the project folder. */
-export async function askKit(ctx: KitContext, args: string[]): Promise<KitAnswer> {
+/**
+ * Ask the bundled kit about the project. A failure message names the project folder, unless the kit
+ * gave data with its refusal: that is about a spec or a task, not the folder.
+ */
+export async function askKit(ctx: KitContext, args: string[], options: RunOptions = {}): Promise<KitAnswer> {
   // Checked first: a spawn in a missing folder would report bash as missing.
   if (kindOf(ctx.project) !== 'dir') {
     return { ok: false, message: `the project folder ${ctx.project} does not exist or is not a folder` };
   }
-  const answer = readAnswer(await runJsddAsync(ctx, args), ctx.timeoutMs);
-  if (answer.ok || answer.message.includes(ctx.project)) return answer;
+  const answer = readAnswer(await runJsddAsync(ctx, args, options), ctx.timeoutMs, options.kind);
+  if (answer.ok || answer.answer || answer.message.includes(ctx.project)) return answer;
   return { ok: false, message: `${answer.message} (project folder: ${ctx.project})` };
 }
 

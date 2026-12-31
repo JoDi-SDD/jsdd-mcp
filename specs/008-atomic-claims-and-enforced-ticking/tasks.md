@@ -4,7 +4,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
 
 ## Tasks
 
-- [ ] **T1** Keep the kit's data on a refusal, and never cut off a change → AC-2, AC-15, AC-17
+- [x] **T1** Keep the kit's data on a refusal, and never cut off a change → AC-2, AC-15, AC-17
   - files: `src/kit.ts`, `test/kit.test.ts`
   - refs: "What was tried", "Kit adapter (`src/kit.ts`)", "Tests", D2, D3, DEC-21
   - Adds `answer` on failures, the kinds `read` and `change`, and `detached`. The kind `check` comes in T5. The leftover command of a `change` test runs `cd /` first, so Windows can delete the temp folder.
