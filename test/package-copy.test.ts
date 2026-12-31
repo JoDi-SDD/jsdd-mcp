@@ -60,6 +60,6 @@ function runLeavesTempEmpty(file: string) {
   }
 }
 
-for (const file of ['claim.test.ts', 'kit-startup.test.ts', 'kit.test.ts', 'release.test.ts', 'skills-startup.test.ts', 'tools.test.ts']) {
+for (const file of ['claim.test.ts', 'kit-startup.test.ts', 'kit.test.ts', 'release.test.ts', 'skills-startup.test.ts', 'tick.test.ts', 'tools.test.ts']) {
   test(`${file} leaves nothing in the temp folder`, () => runLeavesTempEmpty(file));
 }

@@ -34,7 +34,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - Adds the kind `check`, `stopGroup`, and `checkLimit` with its unit cases in `test/project.test.ts`. `checkLimit` is optional in `KitContext`; `server.ts` sets it in T6. The test's fake kit starts two Node.js processes that write their pids; both must be gone after a timeout and after a cancel. Windows is proven only by CI.
   - check: `npm run test:file -- test/kit.test.ts test/project.test.ts`
 
-- [ ] **T6** Serve `tick_task` → AC-7, AC-8, AC-9, AC-10, AC-12
+- [x] **T6** Serve `tick_task` → AC-7, AC-8, AC-9, AC-10, AC-12
   - files: `src/tools.ts`, `src/server.ts`, `test/tick.test.ts`, `test/skills.test.ts`, `test/package-copy.test.ts`
   - refs: "Tools (`src/tools.ts`)", "Texts (`src/texts.ts`)", "Kit adapter (`src/kit.ts`)", "Server entry (`src/server.ts`)", "Check time limit (`src/project.ts`)", "What was tried", "Tests", D1, D4, D5, DEC-10
   - AC-12's bad values start the real server; its other cases are in `test/project.test.ts`.

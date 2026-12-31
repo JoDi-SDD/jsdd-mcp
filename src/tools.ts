@@ -2,8 +2,11 @@
 // kit's own answer: no rule is worked out here (constitution P1).
 import { fromJsonSchema, type CallToolResult, type McpServer } from '@modelcontextprotocol/server';
 import { askKit, type KitAnswer, type KitContext, type KitJson } from './kit.ts';
+import { checkLimit } from './project.ts';
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
+// A check can run any command of the project.
+const RUNS_CHECKS = { readOnlyHint: false, destructiveHint: true, openWorldHint: true };
 const CHANGES_CLAIMS = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
 
 /** The kit's JSON document. What `data` holds is described by the kit, under the name in `schema`. */
@@ -87,6 +90,22 @@ function verdict(what: string, r: KitAnswer): CallToolResult {
   if (!r.answer) return failed;
   const { structuredContent, content } = success(r.answer);
   return { ...failed, structuredContent, content: [...failed.content, ...content] };
+}
+
+/** What `bin/jsdd done` answered. The kit decides; two of its refusals get the server's own words. */
+function tickVerdict(spec: string, task: string, r: KitAnswer): CallToolResult {
+  const what = `tick ${spec} ${task}`;
+  if (r.ok) return verdict(what, r);
+  const { ticked, check } = (r.answer?.data ?? {}) as { ticked?: unknown; check?: { kind?: unknown } | null };
+  if (ticked === true) {
+    const result = verdict(what, r);
+    const text = `${spec} ${task} is ticked, but its claim isn't marked done yet: call tick_task again (${r.message})`;
+    return { ...result, content: [{ type: 'text', text }, ...result.content.slice(1)] };
+  }
+  if (check?.kind === 'manual' || check?.kind === 'none') {
+    return verdict(what, { ...r, message: 'a person must check this task and tick it; it has no check that can be run' });
+  }
+  return verdict(what, r);
 }
 
 function namesCommand(text: unknown): boolean {
@@ -182,5 +201,26 @@ export function registerTools(server: McpServer, ctx: KitContext): void {
       annotations: CHANGES_CLAIMS,
     },
     async ({ spec, task }) => verdict(`release ${spec} ${task}`, await askKit(ctx, ['release', spec, task, '--json'], { kind: 'change' })),
+  );
+
+  server.registerTool(
+    'tick_task',
+    {
+      title: 'Tick a task',
+      description:
+        "Finish a task that this session claimed: runs the task's own check command in the project, and ticks the task only if it passes. " +
+        "This is the only way to tick a task; never edit its box. The check can take minutes. " +
+        'If it fails, the error has its exit code and the end of its output, and the task stays claimed: fix the work and call this again. ' +
+        'A task with a manual check needs a person.',
+      inputSchema: TASK_ARGS,
+      outputSchema: KIT_ANSWER,
+      annotations: RUNS_CHECKS,
+    },
+    async ({ spec, task }, { mcpReq }) => {
+      const limit = ctx.checkLimit ?? checkLimit({});
+      if (!limit.ok) return failure(`tick ${spec} ${task}`, limit.message);
+      const options = { kind: 'check', timeoutMs: limit.ms, signal: mcpReq.signal } as const;
+      return tickVerdict(spec, task, await askKit(ctx, ['done', spec, task, '--json'], options));
+    },
   );
 }
