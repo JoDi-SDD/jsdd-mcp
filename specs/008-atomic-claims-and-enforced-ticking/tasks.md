@@ -22,7 +22,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - Adds `workProject`. In `tools.test.ts`, pick the two read-only tools by name and compare counts with the first `tools/list` answer, so later tools don't break it.
   - check: `npm run test:file -- test/claim.test.ts test/tools.test.ts test/skills.test.ts test/package-copy.test.ts`
 
-- [ ] **T4** Serve `release_claim`, and prove claims are shared with `bin/jsdd` → AC-6, AC-14
+- [x] **T4** Serve `release_claim`, and prove claims are shared with `bin/jsdd` → AC-6, AC-14
   - files: `src/tools.ts`, `test/release.test.ts`, `test/skills.test.ts`, `test/package-copy.test.ts`
   - refs: "Tools (`src/tools.ts`)", "Texts (`src/texts.ts`)", "Kit adapter (`src/kit.ts`)", "Tests", D2, D4, D5
   - Remote mode: `git config jsdd.claims remote` in the temp project, with a bare temp repository as `origin`.

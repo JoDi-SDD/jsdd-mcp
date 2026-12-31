@@ -56,6 +56,13 @@ const CLAIM_ARGS = fromJsonSchema<Partial<TaskArgs> & Pick<TaskArgs, 'spec'>>({
   additionalProperties: false,
 });
 
+const TASK_ARGS = fromJsonSchema<TaskArgs>({
+  type: 'object',
+  properties: { spec: SPEC, task: { ...TASK, description: 'Task ID, such as T2' } },
+  required: ['spec', 'task'],
+  additionalProperties: false, // no way to force a release or to tick with a note
+});
+
 function coverageArgs(f: CoverageFilters): string[] {
   return [
     ...(f.phase === undefined ? [] : ['--phase', String(f.phase)]),
@@ -161,5 +168,19 @@ export function registerTools(server: McpServer, ctx: KitContext): void {
         task ? `claim ${spec} ${task}` : `claim the next task of ${spec}`,
         await askKit(ctx, ['claim', spec, task ?? 'next', '--json'], { kind: 'change' }),
       ),
+  );
+
+  server.registerTool(
+    'release_claim',
+    {
+      title: 'Release a task claim',
+      description:
+        'Give up a task that this session claimed and will not finish, so that another session can claim it. ' +
+        "It works only on this session's own claims: a claim of a session that is gone needs a person.",
+      inputSchema: TASK_ARGS,
+      outputSchema: KIT_ANSWER,
+      annotations: CHANGES_CLAIMS,
+    },
+    async ({ spec, task }) => verdict(`release ${spec} ${task}`, await askKit(ctx, ['release', spec, task, '--json'], { kind: 'change' })),
   );
 }
