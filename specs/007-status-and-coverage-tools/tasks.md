@@ -33,7 +33,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - The check runs the failure paths, whose new case also passes the earlier steps. Run `npm run gate:inspector` too and record its result in Evidence.
   - check: `npm run test:inspector`
 
-- [ ] **T6** Document the tools and the project folder → AC-8
+- [x] **T6** Document the tools and the project folder → AC-8
   - files: `README.md`, `scripts/check-docs.mjs`, `CHANGELOG.md`
   - refs: "Docs", "Tools (`src/tools.ts`)", "Project folder (`src/project.ts`)", D1, D6
   - First make `check-docs.mjs` fail on today's README, then write the section.
@@ -55,4 +55,4 @@ Every task: write its tests first and see them fail. stdout carries only protoco
 | AC-10 | | |
 | AC-11 | | |
 | AC-12 | | |
-| AC-13 | | |
+| AC-13 | pass (local, macOS) | T5: `npm run gate:inspector` passed `tools/call get_status` and `tools/call get_coverage` on both eras; `npm run test:inspector` 4/4, with the gate failing on `tools/call get_status` outside a project. Linux and Windows run in CI. |

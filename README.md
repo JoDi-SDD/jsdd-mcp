@@ -2,7 +2,7 @@
 
 An MCP server for [JoDi-SDD](https://github.com/JoDi-SDD/JoDi-SDD), the spec-driven development kit. It delivers the kit to any MCP client: the kit's skills served over the Skills extension, and its rules enforced in tools, so the model changes spec state only through checks the server runs.
 
-> **Not usable yet.** This repository is being set up. What it will do is in [docs/intent.md](docs/intent.md) and [PLAN.md](PLAN.md); the server builds, runs, and serves the kit's skills, but it has no tools yet and nothing is released.
+> **Not usable yet.** This repository is being set up. What it will do is in [docs/intent.md](docs/intent.md) and [PLAN.md](PLAN.md); the server builds, runs, serves the kit's skills, and reports a project's status and coverage, but it can't claim or tick work yet and nothing is released.
 
 ## How it relates to the kit
 
@@ -36,9 +36,35 @@ The kit release the server bundles is set in `kit-pin.json` (version, tarball UR
 
 - `npm run check:package`: pack, install, run the bundled `bin/jsdd`, and start the installed server next to a decoy kit.
 - `npm run check:kit`: the kit bundle matches the pin, and no other file states a kit version.
-- `npm run gate:inspector`: MCP Inspector's `tools/list --strict` and its skill verifier (`skills/list --verify --require-digests`) against the server on both protocol eras.
+- `npm run gate:inspector`: MCP Inspector's `tools/list --strict` and its skill verifier (`skills/list --verify --require-digests`) and a `tools/call` of each tool against the server on both protocol eras.
 - `npm run check:elicitation`: a form elicitation round trip on a 2025-11-25 connection, driven by MCP Inspector's `mcpdo`.
 - `npm run test:inspector`: proves the two Inspector checks fail when they should.
+
+## Tools
+
+Both tools only read: they run the bundled `bin/jsdd` in your project and return its JSON answer, as structured data and as text.
+
+| Tool | Returns | Arguments |
+| --- | --- | --- |
+| `get_status` | The spec board: status, progress, claims and validity of every spec, what can be worked on next, and the coverage totals. | None |
+| `get_coverage` | The requirements with the specs that cover them, and totals per priority. | All optional: `requirements` (IDs or groups, such as `FR-AUTH-01` or `FR-AUTH`), `phase` (a phase number in `PLAN.md`), `priority` (`M`, `S`, `C` or `W`), `without_spec` (`true` for only those no spec covers) |
+
+`phase` and `requirements` add up: a requirement that matches either is included. `priority` and `without_spec` then narrow the list, but not the totals.
+
+Where the kit suggests a next step as a slash command, `get_status` leaves that text out. The step's `action` names the skill and the spec instead.
+
+### Project folder
+
+The server works on the project in the folder your MCP client starts it in. If your client starts servers somewhere else, set the environment variable `JSDD_MCP_PROJECT` to the project folder in the server's launch configuration:
+
+```json
+{
+  "command": "jsdd-mcp",
+  "env": { "JSDD_MCP_PROJECT": "/path/to/your/project" }
+}
+```
+
+Inside a git repository, the project is always the one at the repository's root, also when you name a subfolder. If the folder doesn't exist or has no `specs/`, the server still starts, and each tool returns an error that names the folder.
 
 ## Startup check
 
