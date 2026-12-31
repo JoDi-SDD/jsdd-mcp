@@ -2,8 +2,8 @@
 
 **Round:** 1 · **Date:** 2026-12-31 · **Git range:** origin/main..be46735
 **Outcome:** gaps found
-**Decision:** pending
-**Planned as:**
+**Decision:** approved (by JoDi27, 2026-12-31)
+**Planned as:** A1 in plan.md
 
 Full suite: passed (`jsdd suite 008`, 177 tests, macOS). Reviewed in a fresh context by sdd-reviewer. Nothing has run on Linux or Windows yet: the branch isn't pushed.
 
@@ -67,8 +67,8 @@ None that needs action. The plan covers the own wording for a task that is ticke
 ## Proposed actions
 
 - **G1** fix the code (test only): wait for one answered request before `claim_task`, spread the kills over the claim's length, and require that at least one server was killed before it answered and still left a whole claim. Measured on 2026-12-31: as the test does it, 0 of 10 rounds made a claim; after a first answer, 10 of 10 did, with no lock left, so the behavior looks right. · `test/stop.test.ts` · check: `npm run test:file -- test/stop.test.ts` → AC-15 (R13)
-- **G2** a check that passes just before the limit is ticked but reported as stopped, with "the task stays claimed" (the reviewer saw it in 12 of 12 tries with `sleep 1` and a limit of 1.09 s). The state is right, and calling `tick_task` again repairs the claim. Options: (a) fix the code: word the message so that it is true in both cases, and say to call `tick_task` again to find out · `src/kit.ts`, `test/kit.test.ts`, `test/tick.test.ts` · check: `npm run test:file -- test/kit.test.ts test/tick.test.ts` (recommended); (b) record a Deviation; (c) move to BACKLOG.md, with a kit request for a limit inside `jsdd done`. → AC-11 (R9). Chosen:
-- **G3** on Windows, a call cancelled before the check has reported its pid stops the wrong process or none, so the check could run on and tick the task (found by reading; not run). Options: (a) fix the code: wait briefly for the pid before stopping, never stop with an empty one, and test a cancel right after the call · `src/kit.ts`, `test/kit.test.ts` · check: `npm run test:file -- test/kit.test.ts`, proven on Windows by CI (recommended); (b) record the risk, and move the fix to BACKLOG.md. → AC-11 (R9). Chosen:
+- **G2** a check that passes just before the limit is ticked but reported as stopped, with "the task stays claimed" (the reviewer saw it in 12 of 12 tries with `sleep 1` and a limit of 1.09 s). The state is right, and calling `tick_task` again repairs the claim. Options: (a) fix the code: word the message so that it is true in both cases, and say to call `tick_task` again to find out · `src/kit.ts`, `test/kit.test.ts`, `test/tick.test.ts` · check: `npm run test:file -- test/kit.test.ts test/tick.test.ts` (recommended); (b) record a Deviation; (c) move to BACKLOG.md, with a kit request for a limit inside `jsdd done`. → AC-11 (R9). Chosen: a (by JoDi27)
+- **G3** on Windows, a call cancelled before the check has reported its pid stops the wrong process or none, so the check could run on and tick the task (found by reading; not run). Options: (a) fix the code: wait briefly for the pid before stopping, never stop with an empty one, and test a cancel right after the call · `src/kit.ts`, `test/kit.test.ts` · check: `npm run test:file -- test/kit.test.ts`, proven on Windows by CI (recommended); (b) record the risk, and move the fix to BACKLOG.md. → AC-11 (R9). Chosen: a (by JoDi27)
 - **G4** fix the code (test only): match the argument's name as the message gives it (`data/task`), since the tool's own name contains "task" · `test/tools.test.ts` · check: `npm run test:file -- test/tools.test.ts` → AC-16 (R15)
 
 AC-11 and AC-19 also need the pull request's CI on Linux and Windows. That is evidence still to come, not a gap in the code: the next round closes the spec only once `ci-ok` is green.
@@ -77,4 +77,4 @@ AC-11 and AC-19 also need the pull request's CI on Linux and Windows. That is ev
 
 | Round | Date | Outcome | Decision |
 | --- | --- | --- | --- |
-| 1 | 2026-12-31 | gaps found: G1 to G4 | pending |
+| 1 | 2026-12-31 | gaps found: G1 to G4 | approved (by JoDi27, 2026-12-31) |

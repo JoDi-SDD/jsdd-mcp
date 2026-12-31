@@ -64,6 +64,32 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - First make `check-docs.mjs` fail on today's README, then write the text.
   - check: `npm run check:docs`
 
+### A1 · Follow-up from verify round 1
+
+- [ ] **T11** Kill the server during a claim, not before it → AC-15 (A1/G1)
+  - files: `test/stop.test.ts`
+  - refs: "A1 · Verify round 1", "Tests", D2, D3, DEC-21
+  - Test only. After `connect`, wait for `listTools`, then time one claim. For a server that died before it answered, wait for its claim to appear (up to 5 s) before asking for the locks: the kit may not have started yet. A whole claim has the kind of owner a server has, a UUID. See the new assertion fail with the old timing first.
+  - check: `npm run test:file -- test/stop.test.ts`
+
+- [ ] **T12** Say what a stopped check can have left → AC-11 (A1/G2)
+  - files: `src/kit.ts`, `test/kit.test.ts`, `test/tick.test.ts`, `test/tools.test.ts`, `test/stop.test.ts`
+  - refs: "A1 · Verify round 1", "Tools (`src/tools.ts`)", "What was tried", A1-1, A1-3
+  - The three test files match today's timeout message, so they change with it. For the repair, claim a task, tick its box on disk by hand, and call `tick_task`: the answer has `already_ticked`, and the claim is done.
+  - check: `npm run test:file -- test/kit.test.ts test/tick.test.ts test/tools.test.ts test/stop.test.ts`
+
+- [ ] **T13** Stop a check on Windows that was cancelled before it reported its pid → AC-11 (A1/G3)
+  - files: `src/kit.ts`, `test/kit.test.ts`
+  - refs: "A1 · Verify round 1", "Kit adapter (`src/kit.ts`)", "Risks and unknowns", A1-2, D3, DEC-21
+  - Start with the unit cases of `groupPid`, which fail before the change on every OS. The marker test cancels right after the call: its fake kit starts a Node.js program that writes a file after 3 s, and 6 s after the answer the file must not exist. Windows is proven only by CI.
+  - check: `npm run test:file -- test/kit.test.ts`
+
+- [ ] **T14** Test that a bad argument is named → AC-16 (A1/G4)
+  - files: `test/tools.test.ts`
+  - refs: "A1 · Verify round 1"
+  - Test only: match `data/spec` or `data/task`, since the tools' own names contain "task".
+  - check: `npm run test:file -- test/tools.test.ts`
+
 ## Evidence
 
 | Acceptance criterion | Result | Evidence (test, command output, manual check) |

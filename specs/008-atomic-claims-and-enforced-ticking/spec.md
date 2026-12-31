@@ -2,7 +2,7 @@
 id: 008
 title: "Atomic claims and enforced ticking"
 type: feature
-status: in-progress
+status: planned
 phase: 1
 depends_on: ["007"]
 refs: ["PLAN.md Phase 1: Atomic claims and enforced ticking", "FR-WORK-01", "FR-WORK-02", "FR-WORK-03", "FR-WORK-07", "NFR-STATE-01"]
@@ -143,3 +143,5 @@ Two developers' agents work on one spec, one through the server and one with `bi
 - 2026-12-31 Clarified while planning (found by sdd-reviewer): R14 and AC-8 also cover a check that changed after the plan was approved, whose refusal names the command that accepts it.
 - 2026-12-31 Planned: plan.md and tasks.md (10 tasks); reviewed by sdd-reviewer, findings applied.
 - 2026-12-31 Implementing (plan approved by JoDi27, by running /jsdd:implement).
+- 2026-12-31 Verification round 1 found gaps; fixes approved (by JoDi27), see verify-report.md.
+- 2026-12-31 Planned the gaps from round 1 as amendment A1 (tasks T11 to T14); reviewed by sdd-reviewer, findings applied.
