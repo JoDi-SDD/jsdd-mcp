@@ -154,8 +154,9 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 function signalGroup(pid: number, signal: NodeJS.Signals | 0): boolean {
   try {
     return process.kill(-pid, signal);
-  } catch {
-    return false;
+  } catch (e) {
+    // macOS answers EPERM, not ESRCH, while the last of a group is still on its way out.
+    return (e as NodeJS.ErrnoException).code !== 'ESRCH';
   }
 }
 

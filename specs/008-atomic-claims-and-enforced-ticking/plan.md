@@ -205,5 +205,6 @@ README "Tools": the three tools, what a refusal looks like, manual checks, `JSDD
 | Task | Difference | Why |
 | --- | --- | --- |
 | T1 | A `change` that runs late keeps its pipes open and read; the plan first said they are destroyed | A command that writes to a closed pipe is ended by it, which would be the stop that DEC-21 rules out |
+| T7 | AC-11's test uses a limit of 5 s and a check of 8 s, and cancels once the check runs, instead of 1 s and 5 s | On Windows, starting `bash` and the kit can take over a second, so a 1 s limit could pass before the check starts and prove nothing |
 
 ## Amendments

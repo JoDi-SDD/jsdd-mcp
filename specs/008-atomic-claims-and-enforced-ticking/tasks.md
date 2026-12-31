@@ -40,7 +40,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - AC-12's bad values start the real server; its other cases are in `test/project.test.ts`.
   - check: `npm run test:file -- test/tick.test.ts test/tools.test.ts test/skills.test.ts test/package-copy.test.ts`
 
-- [ ] **T7** Prove stopping, answering meanwhile, and a killed server → AC-11, AC-13, AC-15
+- [x] **T7** Prove stopping, answering meanwhile, and a killed server → AC-11, AC-13, AC-15
   - files: `test/stop.test.ts`, `test/package-copy.test.ts`, and `src/` where a case fails
   - refs: "Tests", "Tools (`src/tools.ts`)", "Kit adapter (`src/kit.ts`)", "Check time limit (`src/project.ts`)", "What was tried", "Risks and unknowns", D2, D3
   - After a kill during a claim, wait for the lock to go before asserting. After a kill during a check, wait for the check to end, then the box is ticked only if it passed.
