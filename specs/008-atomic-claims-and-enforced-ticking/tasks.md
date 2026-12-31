@@ -10,7 +10,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - Adds `answer` on failures, the kinds `read` and `change`, and `detached`. The kind `check` comes in T5. The leftover command of a `change` test runs `cd /` first, so Windows can delete the temp folder.
   - check: `npm run test:file -- test/kit.test.ts test/status.test.ts test/coverage.test.ts test/tools.test.ts`
 
-- [ ] **T2** Take workarounds out of the kit's texts → AC-3, AC-10, AC-14
+- [x] **T2** Take workarounds out of the kit's texts → AC-3, AC-10, AC-14
   - files: `src/texts.ts`, `src/kit.ts`, `test/texts.test.ts`, `test/kit.test.ts`
   - refs: "What was tried", "Texts (`src/texts.ts`)", "Tests", D4
   - Pure functions, plus the call to them in `askKit`. Use the six kit texts of "What was tried" as cases.

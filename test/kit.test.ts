@@ -282,3 +282,11 @@ test('askKit: a change that takes too long is left to finish, and the message sa
   for (let i = 0; i < 50 && !existsSync(marker); i++) await sleep(100);
   assert.ok(existsSync(marker), 'the command finished on its own');
 });
+
+test('readAnswer: a change shows no way around a rule, also without data; a read is passed on as it is', () => {
+  const stdout = JSON.stringify({ ...document, ok: false, exit: 1, data: null, errors: [{ message: 'taken; use --force if it is gone' }] });
+  assert.equal(failure(readAnswer(run({ status: 1, stdout }), 1000, 'change')), 'taken');
+  assert.equal(failure(readAnswer(run({ status: 1, stdout }), 1000)), 'taken; use --force if it is gone');
+  const ok = JSON.stringify({ ...document, warnings: ['all ticked; next: /jsdd:verify 001'] });
+  assert.deepEqual(readAnswer(run({ stdout: ok }), 1000, 'change'), { ok: true, answer: { ...document, warnings: ['all ticked'] } });
+});

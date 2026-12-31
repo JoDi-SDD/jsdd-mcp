@@ -4,6 +4,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { safeDocument, safeText } from './texts.ts';
 
 /** The installed package's root: the folder above the compiled dist/. */
 export function packageRoot(): string {
@@ -195,7 +196,8 @@ export function readAnswer(run: JsddRun, timeoutMs = TIMEOUT_MS, kind: RunKind =
     const late = kind === 'change' ? '; it may still finish, so check the project status before trying again' : '';
     return { ok: false, message: `bin/jsdd did not answer within ${timeoutMs / 1000} s${late}` };
   }
-  const document = parseObject(run.stdout);
+  const parsed = parseObject(run.stdout);
+  const document = parsed && kind !== 'read' ? safeDocument(parsed) : parsed;
   if (run.status === 0 && document?.ok === true && isKitJson(document)) return { ok: true, answer: document };
   const errors = Array.isArray(document?.errors) ? (document.errors as unknown[]) : [];
   const messages = errors.map((e) => (isObject(e) ? e.message : undefined)).filter((m) => typeof m === 'string' && m);
@@ -205,7 +207,8 @@ export function readAnswer(run: JsddRun, timeoutMs = TIMEOUT_MS, kind: RunKind =
   }
   const what =
     run.status === 0 ? "gave an answer that can't be read" : run.status === null ? 'failed' : `failed (exit ${run.status})`;
-  const out = tail(run.stderr.trim() ? run.stderr : run.stdout);
+  const end = tail(run.stderr.trim() ? run.stderr : run.stdout);
+  const out = kind === 'read' ? end : safeText(end);
   return { ok: false, message: `bin/jsdd ${what}${out ? `:\n${out}` : ''}` };
 }
 

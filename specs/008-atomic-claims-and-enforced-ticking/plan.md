@@ -75,7 +75,7 @@ An already aborted `signal` resolves with `cancelled` without starting anything.
 
 ### Texts (`src/texts.ts`)
 
-`safeText(text)`, pure, returns one kit text without the pieces that show a way around a rule. It splits the text at line ends, at `; ` and at `, or `, but never inside backticks, and drops each piece that:
+`safeText(text)`, pure, returns one kit text without the pieces that show a way around a rule. It splits the text at line ends, at `; `, at `, or ` and at `, then `, but never inside backticks, and drops each piece that:
 
 - outside backticks contains `/jsdd:`, `--force`, `--manual`, `--accept` or `jsdd freeze`; or
 - has a backtick span that starts with `jsdd ` or `/jsdd:` and contains one of these.
