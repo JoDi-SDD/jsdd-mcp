@@ -78,7 +78,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - The three test files match today's timeout message, so they change with it. For the repair, claim a task, tick its box on disk by hand, and call `tick_task`: the answer has `already_ticked`, and the claim is done.
   - check: `npm run test:file -- test/kit.test.ts test/tick.test.ts test/tools.test.ts test/stop.test.ts`
 
-- [ ] **T13** Stop a check on Windows that was cancelled before it reported its pid → AC-11 (A1/G3)
+- [x] **T13** Stop a check on Windows that was cancelled before it reported its pid → AC-11 (A1/G3)
   - files: `src/kit.ts`, `test/kit.test.ts`
   - refs: "A1 · Verify round 1", "Kit adapter (`src/kit.ts`)", "Risks and unknowns", A1-2, D3, DEC-21
   - Start with the unit cases of `groupPid`, which fail before the change on every OS. The marker test cancels right after the call: its fake kit starts a Node.js program that writes a file after 3 s, and 6 s after the answer the file must not exist. Windows is proven only by CI.

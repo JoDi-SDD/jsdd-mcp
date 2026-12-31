@@ -1,8 +1,10 @@
 // The kit adapter: the only module that finds or runs the bundled kit's bin/jsdd.
 // Tools never spawn bin/jsdd themselves (constitution, architecture checklist).
-import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcessByStdio } from 'node:child_process';
+import type { EventEmitter } from 'node:events';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import type { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { CHECK_TIMEOUT, type CheckLimit } from './project.ts';
 import { safeDocument, safeText } from './texts.ts';
@@ -163,23 +165,68 @@ function signalGroup(pid: number, signal: NodeJS.Signals | 0): boolean {
 // Git Bash has no signals from outside, and bash.exe may be a launcher, so the pid Node.js knows isn't
 // the kit's. A check therefore starts through REPORT_PID, which writes its own Git Bash pid (the id of
 // its process group) as the first line of stderr, and STOP_GROUP ends each process of that group with
-// the native programs under it.
+// the native programs under it, until a pass finds none: the kit may be starting more meanwhile.
 const REPORT_PID = 'echo "$$" >&2; exec "$BASH" "$@"';
-const STOP_GROUP =
-  'for p in /proc/[0-9]*; do if [ "$(cat "$p/pgid" 2>/dev/null)" = "$1" ]; then taskkill //F //T //PID "$(cat "$p/winpid")"; fi; done';
+const STOP_GROUP = `for pass in 1 2 3 4 5; do
+  found=
+  for p in /proc/[0-9]*; do
+    group=
+    read -r group 2>/dev/null <"$p/pgid"
+    if [ "$group" = "$1" ]; then
+      found=1
+      read -r pid 2>/dev/null <"$p/winpid" && taskkill //F //T //PID "$pid"
+    fi
+  done
+  [ -n "$found" ] || break
+done`;
+const PID_LINE = /^(\d+)\r?\n/;
+const PID_WAIT_MS = 5_000;
+
+/**
+ * The pid a check reports through REPORT_PID, which may not have arrived yet when it is stopped.
+ * `closed` when the check ended without one, `silent` when none came in time.
+ */
+export function groupPid(
+  child: Pick<EventEmitter, 'on' | 'off'> & { stderr: Pick<EventEmitter, 'on' | 'off'> },
+  stderr: () => string,
+  waitMs = PID_WAIT_MS,
+): Promise<string> {
+  return new Promise((resolve) => {
+    const settle = (result: string) => {
+      clearTimeout(timer);
+      child.off('close', onClose);
+      child.stderr.off('data', onData);
+      resolve(result);
+    };
+    const onData = () => {
+      const pid = stderr().match(PID_LINE)?.[1];
+      if (pid) settle(pid);
+    };
+    const onClose = () => settle('closed');
+    const timer = setTimeout(() => settle('silent'), waitMs);
+    child.on('close', onClose);
+    child.stderr.on('data', onData);
+    onData();
+  });
+}
+
+async function stopOnWindows(child: ChildProcessByStdio<null, Readable, Readable>, bash: string, stderr: () => string): Promise<void> {
+  const pid = await groupPid(child, stderr);
+  if (pid === 'closed') return; // Windows may have given the child's pid to another program by now
+  // Slashes are doubled only inside Git Bash. Detached, so that it outlives a server that ends meanwhile.
+  const [command, args] = pid === 'silent' ? ['taskkill', ['/F', '/T', '/PID', String(child.pid)]] : [bash, ['-c', STOP_GROUP, 'stop', pid]];
+  await new Promise<void>((resolve) => {
+    const helper = spawn(command as string, args as string[], { stdio: 'ignore', detached: true, windowsHide: true, timeout: 10_000 });
+    helper.on('error', () => resolve());
+    helper.on('close', () => resolve());
+  });
+  child.kill();
+}
 
 /** Stop a check and everything it started. Resolves when all of it is gone, or after a few seconds. */
-async function stopGroup(child: ChildProcess, bash: string, reportedPid: string): Promise<void> {
+async function stopGroup(child: ChildProcessByStdio<null, Readable, Readable>, bash: string, stderr: () => string): Promise<void> {
   if (child.pid === undefined) return;
-  if (WINDOWS) {
-    await new Promise<void>((resolve) => {
-      const stop = spawn(bash, ['-c', STOP_GROUP, 'stop', reportedPid], { stdio: 'ignore', windowsHide: true, timeout: 10_000 });
-      stop.on('error', () => resolve());
-      stop.on('close', () => resolve());
-    });
-    child.kill();
-    return;
-  }
+  if (WINDOWS) return stopOnWindows(child, bash, stderr);
   for (const signal of ['SIGTERM', 'SIGKILL'] as const) {
     signalGroup(child.pid, signal);
     for (const end = performance.now() + GRACE_MS; performance.now() < end; await pause(25)) {
@@ -213,7 +260,7 @@ export function runJsddAsync(ctx: KitContext, args: string[], options: RunOption
     const finish = (status: number | null, why: Partial<JsddRun> = {}) => {
       clearTimeout(timer);
       cancellable?.removeEventListener('abort', onCancel);
-      const stderr = reportsPid ? errors().replace(/^\d+\r?\n/, '') : errors();
+      const stderr = reportsPid ? errors().replace(PID_LINE, '') : errors();
       resolve({ status, stdout: Buffer.concat(out).toString('utf8'), timedOut: false, ...why, stderr: stderr || (why.stderr ?? '') });
     };
     const pipes = [child.stdout, child.stderr] as Array<typeof child.stdout & { unref(): void }>;
@@ -221,7 +268,7 @@ export function runJsddAsync(ctx: KitContext, args: string[], options: RunOption
     const stop = (why: Partial<JsddRun>) => {
       if (stopping) return;
       stopping = true;
-      void stopGroup(child, ctx.bash, errors().match(/^\d+/)?.[0] ?? '').then(() => {
+      void stopGroup(child, ctx.bash, errors).then(() => {
         closePipes();
         finish(null, why);
       });

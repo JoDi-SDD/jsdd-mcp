@@ -4,9 +4,10 @@ import { existsSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  askKit, evaluateKit, findBash, jsddScript, missingBundleItems, pinnedVersion, readAnswer, runJsddAsync,
+  askKit, evaluateKit, findBash, groupPid, jsddScript, missingBundleItems, pinnedVersion, readAnswer, runJsddAsync,
   type JsddRun, type KitAnswer, type KitContext,
 } from '../src/kit.ts';
+import { EventEmitter } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { cleanup, tempDir, writeScript } from './helpers/package-copy.ts';
 
@@ -344,4 +345,53 @@ test('askKit: a cancelled check is stopped with everything it started; one cance
 test('runJsddAsync: a check that ends in time gives its own output, exit code and nothing else', async () => {
   const r = await runJsddAsync(context('echo out; echo err >&2; exit 3'), [], { kind: 'check' });
   assert.deepEqual({ ...r, stdout: r.stdout.trim(), stderr: r.stderr.trim() }, { status: 3, stdout: 'out', stderr: 'err', timedOut: false });
+});
+
+/** A child whose stderr is written by the test. groupPid needs nothing else of it. */
+function fakeChild() {
+  const child = Object.assign(new EventEmitter(), { stderr: new EventEmitter() });
+  let text = '';
+  return {
+    child,
+    text: () => text,
+    write: (part: string) => {
+      text += part;
+      child.stderr.emit('data', part);
+    },
+  };
+}
+
+test('groupPid: a pid that is already there, that comes late, and that comes in two pieces', async () => {
+  const early = fakeChild();
+  early.write('123\r\nmore');
+  assert.equal(await groupPid(early.child, early.text, 1000), '123');
+
+  const late = fakeChild();
+  const pid = groupPid(late.child, late.text, 1000);
+  setTimeout(() => late.write('12'), 20);
+  setTimeout(() => late.write('34\n'), 60);
+  assert.equal(await pid, '1234', 'not the first piece alone');
+});
+
+test('groupPid: tells a child that closed without a pid from one that says nothing', async () => {
+  const closed = fakeChild();
+  setTimeout(() => closed.child.emit('close'), 20);
+  assert.equal(await groupPid(closed.child, closed.text, 1000), 'closed');
+  const silent = fakeChild();
+  assert.equal(await groupPid(silent.child, silent.text, 50), 'silent');
+});
+
+test('askKit: a check cancelled right after the call never finishes', async () => {
+  const dir = tempDir('jsdd-early-');
+  const slash = (p: string) => p.replace(/\\/g, '/');
+  const script = join(dir, 'late.mjs');
+  const marker = join(dir, 'finished');
+  writeFileSync(script, "import { writeFileSync } from 'node:fs';\nsetTimeout(() => writeFileSync(process.argv[2], ''), 3000);\n");
+  const ctx = context(`cd /\n"${slash(process.execPath)}" "${slash(script)}" "${slash(marker)}"\necho done`);
+  const cancel = new AbortController();
+  const answer = askKit(ctx, [], { kind: 'check', signal: cancel.signal });
+  cancel.abort();
+  assert.match(failure(await answer), /^the call was cancelled/);
+  await sleep(6000);
+  assert.ok(!existsSync(marker));
 });
