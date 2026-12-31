@@ -52,7 +52,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - The silent kit runs in memory with a short `timeoutMs` and `checkLimit`, like the existing case.
   - check: `npm run test:file -- test/tools.test.ts`
 
-- [ ] **T9** Drive the three tools through MCP Inspector → AC-19
+- [x] **T9** Drive the three tools through MCP Inspector → AC-19
   - files: `scripts/mcpdo.mjs`, `scripts/check-work-tools.mjs`, `scripts/check-legacy-elicitation.mjs`, `package.json`, `test/inspector.check.ts`
   - refs: "Inspector check (R18)", "Tools (`src/tools.ts`)", "What was tried", D5, D6
   - The check runs the gate with the new script. Run `npm run test:inspector` (the failure paths) and `npm run check:elicitation` too, and record both in Evidence.

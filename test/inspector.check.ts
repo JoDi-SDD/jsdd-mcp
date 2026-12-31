@@ -1,4 +1,4 @@
-// Failure paths of the two Inspector scripts (spec 005 AC-7, AC-8; spec 006 AC-11; spec 007 AC-13). Outside the npm test glob, because it
+// Failure paths of the three Inspector scripts (spec 005 AC-7, AC-8; spec 006 AC-11; spec 007 AC-13; spec 008 AC-19). Outside the npm test glob, because it
 // downloads MCP Inspector: run with `npm run test:inspector`, as the CI inspector job does.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,4 +41,10 @@ test('the legacy elicitation check fails when the tool answers without asking', 
   const r = run('check-legacy-elicitation.mjs', [process.execPath, join('fixtures', 'no-elicit-server.ts')]);
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stderr, /step 3 \(tool call asks the client\)/);
+});
+
+test('the work tools check fails against a server without them, naming the era and the step', () => {
+  const r = run('check-work-tools.mjs', [process.execPath, join(root, 'fixtures', 'no-elicit-server.ts')]);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /failed on the legacy era: claim the next task/);
 });
