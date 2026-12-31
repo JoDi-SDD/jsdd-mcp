@@ -10,7 +10,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - Adds `runJsddAsync`, `readAnswer` and `askKit`, and `bash` in `checkKit`'s success result. The timeout test's fake kit runs `cd /`, then `sleep 5` without `exec`. `test/package-copy.test.ts` proves `kit.test.ts` still leaves its temp folder empty.
   - check: `npm run test:file -- test/kit.test.ts test/package-copy.test.ts`
 
-- [ ] **T2** Serve `get_status` for the project folder → AC-1, AC-2, AC-3, AC-4
+- [x] **T2** Serve `get_status` for the project folder → AC-1, AC-2, AC-3, AC-4
   - files: `src/project.ts`, `src/tools.ts`, `src/server.ts`, `test/helpers/project.ts`, `test/status.test.ts`, `test/skills.test.ts`
   - refs: "What was tried", "Kit adapter (`src/kit.ts`)", "Project folder (`src/project.ts`)", "Tools (`src/tools.ts`)", "Server entry (`src/server.ts`)", "Tests", D1, D2, D3, D4, DEC-10
   - `test/skills.test.ts` now expects the tool list to be exactly `get_status`; T3 adds `get_coverage` to it.
