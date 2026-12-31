@@ -5,9 +5,7 @@ type: spike
 status: done
 phase: 0
 depends_on: []
-refs:
-  - "BACKLOG.md Spikes: Language and SDK"
-  - "PLAN.md Phase 0 Spikes: Language and SDK · ND-01, ND-03"
+refs: ["BACKLOG.md Spikes: Language and SDK", "PLAN.md Phase 0 Spikes: Language and SDK · ND-01, ND-03"]
 updated: 2026-11-27
 ---
 

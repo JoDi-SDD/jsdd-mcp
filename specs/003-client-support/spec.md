@@ -5,9 +5,7 @@ type: spike
 status: done
 phase: 0
 depends_on: []
-refs:
-  - "BACKLOG.md Spikes: Client support"
-  - "PLAN.md Phase 0 Spikes: Client support · ND-02"
+refs: ["BACKLOG.md Spikes: Client support", "PLAN.md Phase 0 Spikes: Client support · ND-02"]
 updated: 2026-12-12
 ---
 
