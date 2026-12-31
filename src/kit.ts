@@ -1,6 +1,6 @@
 // The kit adapter: the only module that finds or runs the bundled kit's bin/jsdd.
 // Tools never spawn bin/jsdd themselves (constitution, architecture checklist).
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -93,6 +93,110 @@ export function runJsdd(bash: string, kit: string, args: string[]): JsddRun {
   };
 }
 
+/** How the tools call the kit: the bash and the bundle found at startup, one project, one session. */
+export interface KitContext {
+  bash: string;
+  kit: string;
+  project: string;
+  sessionId: string;
+  timeoutMs?: number;
+}
+
+/** The kit's JSON document, as its docs/machine-output.md describes it. */
+export interface KitJson {
+  schema: string;
+  data: Record<string, unknown>;
+  warnings: string[];
+  [field: string]: unknown;
+}
+
+export type KitAnswer = { ok: true; answer: KitJson } | { ok: false; message: string };
+
+/** Variables that would make the kit or git work on another project than the folder it runs in. */
+const REDIRECTING = new Set(['SDD_ROOT', 'SDD_REQUIREMENTS', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_CEILING_DIRECTORIES']);
+
+function kitEnv(sessionId: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {};
+  for (const [k, v] of Object.entries(process.env)) {
+    const name = k.toUpperCase(); // Windows ignores case in variable names
+    if (!REDIRECTING.has(name) && name !== 'JSDD_SESSION_ID') env[k] = v;
+  }
+  env.JSDD_SESSION_ID = sessionId;
+  return env;
+}
+
+/** Run the bundled bin/jsdd in the project folder without blocking the server. Never rejects. */
+export function runJsddAsync(ctx: KitContext, args: string[]): Promise<JsddRun> {
+  return new Promise((resolve) => {
+    const child = spawn(ctx.bash, [jsddScript(ctx.kit), ...args], {
+      cwd: ctx.project,
+      env: kitEnv(ctx.sessionId),
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
+    const out: Buffer[] = [];
+    const err: Buffer[] = [];
+    const finish = (status: number | null, timedOut = false, problem = '') => {
+      clearTimeout(timer);
+      const stderr = Buffer.concat(err).toString('utf8');
+      resolve({ status, stdout: Buffer.concat(out).toString('utf8'), stderr: stderr || problem, timedOut });
+    };
+    // A child of bash may outlive it and hold the pipes, so a timeout doesn't wait for `close`.
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      child.stdout.destroy();
+      child.stderr.destroy();
+      finish(null, true);
+    }, ctx.timeoutMs ?? TIMEOUT_MS);
+    child.stdout.on('data', (d: Buffer) => out.push(d));
+    child.stderr.on('data', (d: Buffer) => err.push(d));
+    child.on('error', (e) => finish(null, false, e.message));
+    child.on('close', (code) => finish(code));
+  });
+}
+
+function parseObject(text: string): Record<string, unknown> | undefined {
+  try {
+    const v: unknown = JSON.parse(text);
+    return isObject(v) ? v : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function isKitJson(v: Record<string, unknown>): v is KitJson {
+  return typeof v.schema === 'string' && isObject(v.data) && Array.isArray(v.warnings) && v.warnings.every((w) => typeof w === 'string');
+}
+
+/** Turn a run into the kit's answer or one error message. Pure, so every outcome is unit-tested. */
+export function readAnswer(run: JsddRun, timeoutMs = TIMEOUT_MS): KitAnswer {
+  if (run.timedOut) return { ok: false, message: `bin/jsdd did not answer within ${timeoutMs / 1000} s` };
+  const document = parseObject(run.stdout);
+  if (run.status === 0 && document?.ok === true && isKitJson(document)) return { ok: true, answer: document };
+  const errors = Array.isArray(document?.errors) ? (document.errors as unknown[]) : [];
+  const messages = errors.map((e) => (isObject(e) ? e.message : undefined)).filter((m) => typeof m === 'string' && m);
+  if (messages.length) return { ok: false, message: messages.join('; ') };
+  const what =
+    run.status === 0 ? "gave an answer that can't be read" : run.status === null ? 'failed' : `failed (exit ${run.status})`;
+  const out = tail(run.stderr.trim() ? run.stderr : run.stdout);
+  return { ok: false, message: `bin/jsdd ${what}${out ? `:\n${out}` : ''}` };
+}
+
+/** Ask the bundled kit about the project. Every failure message names the project folder. */
+export async function askKit(ctx: KitContext, args: string[]): Promise<KitAnswer> {
+  // Checked first: a spawn in a missing folder would report bash as missing.
+  if (kindOf(ctx.project) !== 'dir') {
+    return { ok: false, message: `the project folder ${ctx.project} does not exist or is not a folder` };
+  }
+  const answer = readAnswer(await runJsddAsync(ctx, args), ctx.timeoutMs);
+  if (answer.ok || answer.message.includes(ctx.project)) return answer;
+  return { ok: false, message: `${answer.message} (project folder: ${ctx.project})` };
+}
+
 /** The kit version this package was built for: the one in kit-pin.json (DEC-14). */
 export function pinnedVersion(root = packageRoot()): string {
   return (JSON.parse(readFileSync(path.join(root, 'kit-pin.json'), 'utf8')) as { version: string }).version;
@@ -106,7 +210,7 @@ export interface KitFacts {
   pinned?: string;
 }
 
-export type KitCheck = { ok: true; version: string } | { ok: false; message: string };
+export type KitCheck = { ok: true; version: string; bash: string } | { ok: false; message: string };
 
 const REINSTALL = 'Reinstall jsdd-mcp, or rebuild it with npm run build.';
 const TAIL_LINES = 20;
@@ -145,7 +249,7 @@ export function evaluateKit(f: KitFacts): KitCheck {
   if (version !== f.pinned) {
     return { ok: false, message: `jsdd-mcp: the bundled kit is version ${version}, but this jsdd-mcp was built for kit ${f.pinned}. ${REINSTALL}` };
   }
-  return { ok: true, version };
+  return { ok: true, version, bash: f.bash };
 }
 
 /** The startup check (FR-KIT-02): gather the facts in order, stopping at the first failure. */

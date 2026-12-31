@@ -53,5 +53,6 @@ Settles ND-02. Depends on nothing.
 - v1 client check, Claude Code interactive: served skills load as `<server>:<skill>`, the approval prompt appears, and names don't collide with the plugin's skills when both are installed (DEC-15, specs/003-client-support).
 - Release own claims on stdin close; `run_spec_to_pr`. · FR-WORK-06, FR-LONG-02
 - Clear startup message when `kit-pin.json` is missing or unreadable in an install, instead of a Node stack trace (specs/005 verify round 1, G2). · FR-KIT-02
+- Run the startup version check independently of the start folder's project and of variables such as `SDD_ROOT`: today a broken `docs_dir` there stops the server, also when `JSDD_MCP_PROJECT` names a good project (specs/007 verify round 2). · FR-KIT-02
 - Scheduled CI job that fails when a supported Node.js line reaches end of life or a new LTS line starts (`npm run check:node-lines`), so the matrix and `engines` follow R8 of specs/004 without waiting for a verify.
 - `.mcpb` bundle for one-click install (DEC-13 follow-up, specs/002-language-and-sdk Q9).

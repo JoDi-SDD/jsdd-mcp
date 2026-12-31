@@ -118,9 +118,7 @@ for (const { era, options } of eras) {
     const client = await connect(options, false);
     try {
       assert.equal(client.getProtocolEra(), era);
-      // The server has no tools yet, so the client answers listTools() itself with an empty list,
-      // as it did before skills. resources/list does reach the server.
-      assert.deepEqual((await client.listTools()).tools, []);
+      assert.deepEqual((await client.listTools()).tools.map((t) => t.name).sort(), ['get_coverage', 'get_status']);
       const { resources } = await client.listResources();
       assert.equal(resources.length, bundled.length);
     } finally {
