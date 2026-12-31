@@ -27,7 +27,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - Add `tools.test.ts` to the child-run list in `test/package-copy.test.ts`, which proves it leaves its temp folder empty.
   - check: `npm run test:file -- test/tools.test.ts test/package-copy.test.ts`
 
-- [ ] **T5** Call both tools in the Inspector gate → AC-13
+- [x] **T5** Call both tools in the Inspector gate → AC-13
   - files: `scripts/inspector-gate.mjs`, `fixtures/no-project-server.ts`, `test/inspector.check.ts`
   - refs: "Inspector gate (R12)", "What was tried"
   - The check runs the failure paths, whose new case also passes the earlier steps. Run `npm run gate:inspector` too and record its result in Evidence.
