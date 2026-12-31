@@ -1,6 +1,6 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -289,4 +289,59 @@ test('readAnswer: a change shows no way around a rule, also without data; a read
   assert.equal(failure(readAnswer(run({ status: 1, stdout }), 1000)), 'taken; use --force if it is gone');
   const ok = JSON.stringify({ ...document, warnings: ['all ticked; next: /jsdd:verify 001'] });
   assert.deepEqual(readAnswer(run({ stdout: ok }), 1000, 'change'), { ok: true, answer: { ...document, warnings: ['all ticked'] } });
+});
+
+/** A fake kit that starts two Node.js programs, each of which writes its pid and would run for 20 s. */
+function busyContext(): { ctx: KitContext; pids: () => Promise<number[]> } {
+  const dir = tempDir('jsdd-busy-');
+  const script = join(dir, 'busy.mjs');
+  writeFileSync(script, "import { writeFileSync } from 'node:fs';\nwriteFileSync(process.argv[2], String(process.pid));\nsetTimeout(() => {}, 20_000);\n");
+  const slash = (p: string) => p.replace(/\\/g, '/');
+  const start = (name: string) => `"${slash(process.execPath)}" "${slash(script)}" "${slash(join(dir, name))}"`;
+  const ctx = context(`cd /\n${start('a')} &\n${start('b')}\necho not reached`);
+  return {
+    ctx,
+    pids: async () => {
+      const files = ['a', 'b'].map((n) => join(dir, n));
+      for (let i = 0; i < 100 && !files.every((f) => existsSync(f) && readFileSync(f, 'utf8')); i++) await sleep(50);
+      return files.map((f) => Number(readFileSync(f, 'utf8')));
+    },
+  };
+}
+
+function isRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+test('askKit: a check over its limit is stopped with everything it started, and the message names the setting', async () => {
+  const { ctx, pids } = busyContext();
+  const answer = askKit(ctx, [], { kind: 'check', timeoutMs: 3000 });
+  const started = await pids();
+  assert.deepEqual(started.map(isRunning), [true, true]);
+  assert.match(failure(await answer), /^the check ran longer than 3 s and was stopped; the task stays claimed\. JSDD_MCP_CHECK_TIMEOUT_SECONDS /);
+  assert.deepEqual(started.map(isRunning), [false, false]);
+});
+
+test('askKit: a cancelled check is stopped with everything it started; one cancelled before it starts never runs', async () => {
+  const { ctx, pids } = busyContext();
+  const cancel = new AbortController();
+  const answer = askKit(ctx, [], { kind: 'check', signal: cancel.signal });
+  const started = await pids();
+  cancel.abort();
+  assert.match(failure(await answer), /^the call was cancelled and the check was stopped/);
+  assert.deepEqual(started.map(isRunning), [false, false]);
+
+  const ran = context('touch ran');
+  assert.match(failure(await askKit(ran, [], { kind: 'check', signal: cancel.signal })), /^the call was cancelled/);
+  assert.ok(!existsSync(join(ran.project, 'ran')));
+});
+
+test('runJsddAsync: a check that ends in time gives its own output, exit code and nothing else', async () => {
+  const r = await runJsddAsync(context('echo out; echo err >&2; exit 3'), [], { kind: 'check' });
+  assert.deepEqual({ ...r, stdout: r.stdout.trim(), stderr: r.stderr.trim() }, { status: 3, stdout: 'out', stderr: 'err', timedOut: false });
 });

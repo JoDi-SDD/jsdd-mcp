@@ -1,9 +1,10 @@
 // The kit adapter: the only module that finds or runs the bundled kit's bin/jsdd.
 // Tools never spawn bin/jsdd themselves (constitution, architecture checklist).
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CHECK_TIMEOUT, type CheckLimit } from './project.ts';
 import { safeDocument, safeText } from './texts.ts';
 
 /** The installed package's root: the folder above the compiled dist/. */
@@ -78,6 +79,7 @@ export interface JsddRun {
   stdout: string;
   stderr: string;
   timedOut: boolean;
+  cancelled?: true;
 }
 
 const TIMEOUT_MS = 30_000;
@@ -101,6 +103,8 @@ export interface KitContext {
   project: string;
   sessionId: string;
   timeoutMs?: number;
+  /** The time limit for a task's check. Default: 10 minutes. */
+  checkLimit?: CheckLimit;
 }
 
 /** The kit's JSON document, as its docs/machine-output.md describes it. */
@@ -114,11 +118,19 @@ export interface KitJson {
 /** A failure keeps the kit's document when the kit refused and gave data for it. */
 export type KitAnswer = { ok: true; answer: KitJson } | { ok: false; message: string; answer?: KitJson };
 
-/** `change` commands write claims: one is never stopped partway, since that can leave a lock behind (DEC-21). */
-export type RunKind = 'read' | 'change';
+/**
+ * What may happen to a command that takes too long (DEC-21). A `change` writes claims, and is never
+ * stopped partway, since that can leave a lock behind. A `check` runs the project's own command, and
+ * is stopped with everything it started, also when the client cancels.
+ */
+export type RunKind = 'read' | 'change' | 'check';
 
 export interface RunOptions {
   kind?: RunKind;
+  /** Default: the context's own, or 30 s. */
+  timeoutMs?: number;
+  /** Cancels a `check`. The other kinds run to their end. */
+  signal?: AbortSignal;
 }
 
 /** Variables that would make the kit or git work on another project than the folder it runs in. */
@@ -134,13 +146,59 @@ function kitEnv(sessionId: string): NodeJS.ProcessEnv {
   return env;
 }
 
+const WINDOWS = process.platform === 'win32';
+const GRACE_MS = 2_000;
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Signal a whole process group. False when nothing of it is left. */
+function signalGroup(pid: number, signal: NodeJS.Signals | 0): boolean {
+  try {
+    return process.kill(-pid, signal);
+  } catch {
+    return false;
+  }
+}
+
+// Git Bash has no signals from outside, and bash.exe may be a launcher, so the pid Node.js knows isn't
+// the kit's. A check therefore starts through REPORT_PID, which writes its own Git Bash pid (the id of
+// its process group) as the first line of stderr, and STOP_GROUP ends each process of that group with
+// the native programs under it.
+const REPORT_PID = 'echo "$$" >&2; exec "$BASH" "$@"';
+const STOP_GROUP =
+  'for p in /proc/[0-9]*; do if [ "$(cat "$p/pgid" 2>/dev/null)" = "$1" ]; then taskkill //F //T //PID "$(cat "$p/winpid")"; fi; done';
+
+/** Stop a check and everything it started. Resolves when all of it is gone, or after a few seconds. */
+async function stopGroup(child: ChildProcess, bash: string, reportedPid: string): Promise<void> {
+  if (child.pid === undefined) return;
+  if (WINDOWS) {
+    await new Promise<void>((resolve) => {
+      const stop = spawn(bash, ['-c', STOP_GROUP, 'stop', reportedPid], { stdio: 'ignore', windowsHide: true, timeout: 10_000 });
+      stop.on('error', () => resolve());
+      stop.on('close', () => resolve());
+    });
+    child.kill();
+    return;
+  }
+  for (const signal of ['SIGTERM', 'SIGKILL'] as const) {
+    signalGroup(child.pid, signal);
+    for (const end = performance.now() + GRACE_MS; performance.now() < end; await pause(25)) {
+      if (!signalGroup(child.pid, 0)) return;
+    }
+  }
+}
+
 /**
  * Run the bundled bin/jsdd in the project folder without blocking the server. Never rejects.
  * It runs detached, so that a killed server doesn't take a claim down with it, halfway (DEC-21).
  */
-export function runJsddAsync(ctx: KitContext, args: string[], { kind = 'read' }: RunOptions = {}): Promise<JsddRun> {
+export function runJsddAsync(ctx: KitContext, args: string[], options: RunOptions = {}): Promise<JsddRun> {
+  const { kind = 'read', signal, timeoutMs = ctx.timeoutMs ?? TIMEOUT_MS } = options;
+  const cancellable = kind === 'check' ? signal : undefined;
+  if (cancellable?.aborted) return Promise.resolve({ status: null, stdout: '', stderr: '', timedOut: false, cancelled: true });
+  const reportsPid = WINDOWS && kind === 'check';
   return new Promise((resolve) => {
-    const child = spawn(ctx.bash, [jsddScript(ctx.kit), ...args], {
+    const command = [jsddScript(ctx.kit), ...args];
+    const child = spawn(ctx.bash, reportsPid ? ['-c', REPORT_PID, 'jsdd', ...command] : command, {
       cwd: ctx.project,
       env: kitEnv(ctx.sessionId),
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -149,27 +207,44 @@ export function runJsddAsync(ctx: KitContext, args: string[], { kind = 'read' }:
     });
     const out: Buffer[] = [];
     const err: Buffer[] = [];
-    const finish = (status: number | null, timedOut = false, problem = '') => {
+    let stopping = false;
+    const errors = () => Buffer.concat(err).toString('utf8');
+    const finish = (status: number | null, why: Partial<JsddRun> = {}) => {
       clearTimeout(timer);
-      const stderr = Buffer.concat(err).toString('utf8');
-      resolve({ status, stdout: Buffer.concat(out).toString('utf8'), stderr: stderr || problem, timedOut });
+      cancellable?.removeEventListener('abort', onCancel);
+      const stderr = reportsPid ? errors().replace(/^\d+\r?\n/, '') : errors();
+      resolve({ status, stdout: Buffer.concat(out).toString('utf8'), timedOut: false, ...why, stderr: stderr || (why.stderr ?? '') });
     };
     const pipes = [child.stdout, child.stderr] as Array<typeof child.stdout & { unref(): void }>;
+    const closePipes = () => pipes.forEach((p) => p.destroy());
+    const stop = (why: Partial<JsddRun>) => {
+      if (stopping) return;
+      stopping = true;
+      void stopGroup(child, ctx.bash, errors().match(/^\d+/)?.[0] ?? '').then(() => {
+        closePipes();
+        finish(null, why);
+      });
+    };
+    const onCancel = () => stop({ cancelled: true });
     const timer = setTimeout(() => {
+      if (kind === 'check') return stop({ timedOut: true });
       if (kind === 'change') {
         // Left to finish. Its pipes stay open and read, since writing to a closed one would end it.
         for (const p of [child, ...pipes]) p.unref();
       } else {
         // A child of bash may outlive it and hold the pipes, so a timeout doesn't wait for `close`.
         child.kill('SIGKILL');
-        for (const p of pipes) p.destroy();
+        closePipes();
       }
-      finish(null, true);
-    }, ctx.timeoutMs ?? TIMEOUT_MS);
+      finish(null, { timedOut: true });
+    }, timeoutMs);
+    cancellable?.addEventListener('abort', onCancel);
     child.stdout.on('data', (d: Buffer) => out.push(d));
     child.stderr.on('data', (d: Buffer) => err.push(d));
-    child.on('error', (e) => finish(null, false, e.message));
-    child.on('close', (code) => finish(code));
+    child.on('error', (e) => finish(null, { stderr: e.message }));
+    child.on('close', (code) => {
+      if (!stopping) finish(code);
+    });
   });
 }
 
@@ -192,6 +267,13 @@ function isKitJson(v: Record<string, unknown>): v is KitJson {
 
 /** Turn a run into the kit's answer or one error message. Pure, so every outcome is unit-tested. */
 export function readAnswer(run: JsddRun, timeoutMs = TIMEOUT_MS, kind: RunKind = 'read'): KitAnswer {
+  if (run.cancelled) return { ok: false, message: 'the call was cancelled and the check was stopped' };
+  if (run.timedOut && kind === 'check') {
+    return {
+      ok: false,
+      message: `the check ran longer than ${timeoutMs / 1000} s and was stopped; the task stays claimed. ${CHECK_TIMEOUT} in the server's launch configuration changes the limit`,
+    };
+  }
   if (run.timedOut) {
     const late = kind === 'change' ? '; it may still finish, so check the project status before trying again' : '';
     return { ok: false, message: `bin/jsdd did not answer within ${timeoutMs / 1000} s${late}` };
@@ -221,7 +303,7 @@ export async function askKit(ctx: KitContext, args: string[], options: RunOption
   if (kindOf(ctx.project) !== 'dir') {
     return { ok: false, message: `the project folder ${ctx.project} does not exist or is not a folder` };
   }
-  const answer = readAnswer(await runJsddAsync(ctx, args, options), ctx.timeoutMs, options.kind);
+  const answer = readAnswer(await runJsddAsync(ctx, args, options), options.timeoutMs ?? ctx.timeoutMs, options.kind);
   if (answer.ok || answer.answer || answer.message.includes(ctx.project)) return answer;
   return { ok: false, message: `${answer.message} (project folder: ${ctx.project})` };
 }

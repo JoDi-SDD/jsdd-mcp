@@ -28,7 +28,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - Remote mode: `git config jsdd.claims remote` in the temp project, with a bare temp repository as `origin`.
   - check: `npm run test:file -- test/release.test.ts test/tools.test.ts test/skills.test.ts test/package-copy.test.ts`
 
-- [ ] **T5** Run a check with a limit, and stop all of it → AC-11
+- [x] **T5** Run a check with a limit, and stop all of it → AC-11
   - files: `src/kit.ts`, `src/project.ts`, `test/kit.test.ts`, `test/project.test.ts`
   - refs: "Kit adapter (`src/kit.ts`)", "Check time limit (`src/project.ts`)", "Server entry (`src/server.ts`)", "What was tried", "Tests", "Risks and unknowns", D1, D3, DEC-21
   - Adds the kind `check`, `stopGroup`, and `checkLimit` with its unit cases in `test/project.test.ts`. `checkLimit` is optional in `KitContext`; `server.ts` sets it in T6. The test's fake kit starts two Node.js processes that write their pids; both must be gone after a timeout and after a cancel. Windows is proven only by CI.
