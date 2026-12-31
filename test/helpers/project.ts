@@ -53,7 +53,7 @@ export function kitAnswer(cwd: string, ...args: string[]): KitDocument {
   return JSON.parse(jsdd(cwd, 'test-reader', ...args, '--json')) as KitDocument;
 }
 
-function writeSpec(project: string, id: string, name: string, status: string, refs: string[] = []): void {
+export function writeSpec(project: string, id: string, name: string, status: string, refs: string[] = []): void {
   const dir = join(project, 'specs', `${id}-${name}`);
   mkdirSync(dir, { recursive: true });
   writeFileSync(

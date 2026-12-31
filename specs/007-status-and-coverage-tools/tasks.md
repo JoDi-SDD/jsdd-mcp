@@ -21,7 +21,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - refs: "What was tried", "Tools (`src/tools.ts`)", "Tests", D2, D4
   - check: `npm run test:file -- test/coverage.test.ts test/skills.test.ts`
 
-- [ ] **T4** Prove both tools handle projects, failures and read-only use → AC-8, AC-9, AC-10, AC-11, AC-12
+- [x] **T4** Prove both tools handle projects, failures and read-only use → AC-8, AC-9, AC-10, AC-11, AC-12
   - files: `test/tools.test.ts`, `test/package-copy.test.ts`, and `src/` where a case fails
   - refs: "Kit adapter (`src/kit.ts`)", "Project folder (`src/project.ts`)", "Tools (`src/tools.ts`)", "Tests", D2, D6
   - Add `tools.test.ts` to the child-run list in `test/package-copy.test.ts`, which proves it leaves its temp folder empty.
