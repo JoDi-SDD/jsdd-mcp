@@ -58,7 +58,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - The check runs the gate with the new script. Run `npm run test:inspector` (the failure paths) and `npm run check:elicitation` too, and record both in Evidence.
   - check: `npm run gate:inspector`
 
-- [ ] **T10** Document the three tools and the time limit → AC-10, AC-12
+- [x] **T10** Document the three tools and the time limit → AC-10, AC-12
   - files: `README.md`, `scripts/check-docs.mjs`, `CHANGELOG.md`
   - refs: "Docs", "Tools (`src/tools.ts`)", "Check time limit (`src/project.ts`)", D1, DEC-10
   - First make `check-docs.mjs` fail on today's README, then write the text.
