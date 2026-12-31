@@ -40,8 +40,9 @@ Settles ND-02. Depends on nothing.
 
 ## Next: after the MVP
 
-- Leases with heartbeat and TTL, and `release_claim` with Elicitation takeover. · FR-WORK-04, FR-WORK-05
+- Leases with heartbeat and TTL, and takeover of a stale claim through `release_claim` with Elicitation. · FR-WORK-04, FR-WORK-05
   - Start with a form elicitation round trip (`input_required`) against MCP Inspector (specs/002-language-and-sdk).
+- Claiming and releasing a whole spec, and ticking the acceptance criteria of a baseline, with the spec and plan tools (specs/008-atomic-claims-and-enforced-ticking).
 - Resources under `jsdd://`. · FR-RES-01
 - Spec, plan, decision, and scaffold tools, with Elicitation for approvals. · FR-SPEC
 - `run_verification` (synchronous in v1, DEC-18). · FR-LONG-01
