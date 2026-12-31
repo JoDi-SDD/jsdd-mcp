@@ -16,7 +16,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - `test/skills.test.ts` now expects the tool list to be exactly `get_status`; T3 adds `get_coverage` to it.
   - check: `npm run test:file -- test/status.test.ts test/skills.test.ts`
 
-- [ ] **T3** Serve `get_coverage` with the kit's four filters → AC-5, AC-6, AC-7
+- [x] **T3** Serve `get_coverage` with the kit's four filters → AC-5, AC-6, AC-7
   - files: `src/tools.ts`, `test/coverage.test.ts`, `test/skills.test.ts`
   - refs: "What was tried", "Tools (`src/tools.ts`)", "Tests", D2, D4
   - check: `npm run test:file -- test/coverage.test.ts test/skills.test.ts`

@@ -7,8 +7,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client, type ClientOptions } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
-import { findBash, jsddScript } from '../../src/kit.ts';
-import { repoRoot, tempDir } from './package-copy.ts';
+import { findBash, jsddScript, pinnedVersion } from '../../src/kit.ts';
+import { copyPackage, repoRoot, tempDir, writeScript } from './package-copy.ts';
 
 export interface Era {
   era: 'legacy' | 'modern';
@@ -170,4 +170,15 @@ export async function callError(client: Client, name: string, args: Record<strin
   const [block] = r.content as Array<{ type: string; text?: string }>;
   assert.equal(block.type, 'text');
   return block.text!;
+}
+
+/**
+ * A copy of the built package whose bin/jsdd still reports its version, so the server starts, and
+ * runs `body` for every other command.
+ */
+export function packageWithFakeKit(body: string): string {
+  const root = copyPackage();
+  const version = JSON.stringify({ ok: true, data: { version: pinnedVersion(root) } });
+  writeScript(join(root, 'kit', 'bin', 'jsdd'), `if [ "$1" = version ]; then echo '${version}'; exit 0; fi\n${body}`);
+  return root;
 }

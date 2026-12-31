@@ -118,7 +118,7 @@ for (const { era, options } of eras) {
     const client = await connect(options, false);
     try {
       assert.equal(client.getProtocolEra(), era);
-      assert.deepEqual((await client.listTools()).tools.map((t) => t.name).sort(), ['get_status']);
+      assert.deepEqual((await client.listTools()).tools.map((t) => t.name).sort(), ['get_coverage', 'get_status']);
       const { resources } = await client.listResources();
       assert.equal(resources.length, bundled.length);
     } finally {
