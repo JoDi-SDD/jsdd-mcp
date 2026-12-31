@@ -215,7 +215,7 @@ for (const era of eras) {
           [{ spec: '001', task: 'next; ls' }, 'task'],
           [{ spec: '001', task: '--force' }, 'task'],
         ] as const) {
-          assert.ok((await callError(client, tool, args)).includes(argument), `${tool} names ${argument}`);
+          assert.ok((await callError(client, tool, args)).includes(`data/${argument} `), `${tool} names ${argument}`);
         }
       }
     });

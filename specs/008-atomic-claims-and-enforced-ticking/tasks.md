@@ -84,7 +84,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - Start with the unit cases of `groupPid`, which fail before the change on every OS. The marker test cancels right after the call: its fake kit starts a Node.js program that writes a file after 3 s, and 6 s after the answer the file must not exist. Windows is proven only by CI.
   - check: `npm run test:file -- test/kit.test.ts`
 
-- [ ] **T14** Test that a bad argument is named → AC-16 (A1/G4)
+- [x] **T14** Test that a bad argument is named → AC-16 (A1/G4)
   - files: `test/tools.test.ts`
   - refs: "A1 · Verify round 1"
   - Test only: match `data/spec` or `data/task`, since the tools' own names contain "task".
