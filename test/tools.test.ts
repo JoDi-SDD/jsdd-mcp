@@ -193,7 +193,7 @@ test('the three work tools: a kit that never answers gives an error, and the ser
     for (const [tool, expected] of [
       ['claim_task', /did not answer within 0\.5 s; it may still finish, so check the project status/],
       ['release_claim', /did not answer within 0\.5 s; it may still finish, so check the project status/],
-      ['tick_task', /the check ran longer than 0\.5 s and was stopped/],
+      ['tick_task', /tick_task was not finished after 0\.5 s and was stopped/],
     ] as const) {
       assert.match((await callRefused(client, tool, T1)).message, expected);
       assert.ok((await client.listTools()).tools.length > 0, 'a following request is answered');

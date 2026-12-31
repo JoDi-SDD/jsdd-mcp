@@ -74,7 +74,7 @@ for (const era of eras) {
       await callOk(client, 'claim_task', T1);
       const tick = callRefused(client, 'tick_task', T1);
       const pids = await checkPids(project);
-      assert.match((await tick).message, /longer than 5 s and was stopped; the task stays claimed\. JSDD_MCP_CHECK_TIMEOUT_SECONDS/);
+      assert.match((await tick).message, /not finished after 5 s and was stopped.* JSDD_MCP_CHECK_TIMEOUT_SECONDS in/);
       await assertStopped(project, pids);
     });
   });

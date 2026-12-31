@@ -323,7 +323,7 @@ test('askKit: a check over its limit is stopped with everything it started, and 
   const answer = askKit(ctx, [], { kind: 'check', timeoutMs: 3000 });
   const started = await pids();
   assert.deepEqual(started.map(isRunning), [true, true]);
-  assert.match(failure(await answer), /^the check ran longer than 3 s and was stopped; the task stays claimed\. JSDD_MCP_CHECK_TIMEOUT_SECONDS /);
+  assert.match(failure(await answer), /^tick_task was not finished after 3 s and was stopped, with everything it started\. The task stays claimed and unticked, unless the check had just passed: then the next tick_task says it is ticked\. JSDD_MCP_CHECK_TIMEOUT_SECONDS /);
   assert.deepEqual(started.map(isRunning), [false, false]);
 });
 
@@ -333,7 +333,7 @@ test('askKit: a cancelled check is stopped with everything it started; one cance
   const answer = askKit(ctx, [], { kind: 'check', signal: cancel.signal });
   const started = await pids();
   cancel.abort();
-  assert.match(failure(await answer), /^the call was cancelled and the check was stopped/);
+  assert.match(failure(await answer), /^the call was cancelled and stopped, with everything it started\. The task stays claimed and unticked, unless the check had just passed/);
   assert.deepEqual(started.map(isRunning), [false, false]);
 
   const ran = context('touch ran');

@@ -72,7 +72,7 @@ Every task: write its tests first and see them fail. stdout carries only protoco
   - Test only. After `connect`, wait for `listTools`, then time one claim. For a server that died before it answered, wait for its claim to appear (up to 5 s) before asking for the locks: the kit may not have started yet. A whole claim has the kind of owner a server has, a UUID. See the new assertion fail with the old timing first.
   - check: `npm run test:file -- test/stop.test.ts`
 
-- [ ] **T12** Say what a stopped check can have left → AC-11 (A1/G2)
+- [x] **T12** Say what a stopped check can have left → AC-11 (A1/G2)
   - files: `src/kit.ts`, `test/kit.test.ts`, `test/tick.test.ts`, `test/tools.test.ts`, `test/stop.test.ts`
   - refs: "A1 · Verify round 1", "Tools (`src/tools.ts`)", "What was tried", A1-1, A1-3
   - The three test files match today's timeout message, so they change with it. For the repair, claim a task, tick its box on disk by hand, and call `tick_task`: the answer has `already_ticked`, and the claim is done.

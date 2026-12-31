@@ -266,13 +266,17 @@ function isKitJson(v: Record<string, unknown>): v is KitJson {
   return typeof v.schema === 'string' && isObject(v.data) && Array.isArray(v.warnings) && v.warnings.every((w) => typeof w === 'string');
 }
 
+// The kit goes on for a moment after a check passes, so a stop can come too late to keep the box empty.
+const AFTER_STOP =
+  'with everything it started. The task stays claimed and unticked, unless the check had just passed: then the next tick_task says it is ticked.';
+
 /** Turn a run into the kit's answer or one error message. Pure, so every outcome is unit-tested. */
 export function readAnswer(run: JsddRun, timeoutMs = TIMEOUT_MS, kind: RunKind = 'read'): KitAnswer {
-  if (run.cancelled) return { ok: false, message: 'the call was cancelled and the check was stopped' };
+  if (run.cancelled) return { ok: false, message: `the call was cancelled and stopped, ${AFTER_STOP}` };
   if (run.timedOut && kind === 'check') {
     return {
       ok: false,
-      message: `the check ran longer than ${timeoutMs / 1000} s and was stopped; the task stays claimed. ${CHECK_TIMEOUT} in the server's launch configuration changes the limit`,
+      message: `tick_task was not finished after ${timeoutMs / 1000} s and was stopped, ${AFTER_STOP} ${CHECK_TIMEOUT} in the server's launch configuration changes the limit`,
     };
   }
   if (run.timedOut) {

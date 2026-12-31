@@ -122,6 +122,21 @@ for (const era of eras) {
     }
   });
 
+  test(`a task that a stop left ticked with its claim open is repaired by the next tick_task (${era.era})`, async () => {
+    // AC-11: a check can pass just before it is stopped.
+    const project = workProject([{ check: 'node mark.mjs' }]);
+    script(project, 'mark.mjs', "import { writeFileSync } from 'node:fs'; writeFileSync('ran', '');");
+    await withServer(era, { cwd: project }, async (client) => {
+      await callOk(client, 'claim_task', { spec: '001', task: 'T1' });
+      const file = join(project, 'specs', '001-work', 'tasks.md');
+      writeFileSync(file, readFileSync(file, 'utf8').replace('- [ ] **T1**', '- [x] **T1**'));
+      const r = await callOk(client, 'tick_task', { spec: '001', task: 'T1' });
+      assert.equal(r.data.already_ticked, true);
+    });
+    assert.deepEqual(claims(project).map((c) => c.done), [true]);
+    assert.ok(!existsSync(join(project, 'ran')), 'the check did not run again');
+  });
+
   test(`a tick whose claim couldn't be marked done says so, and not that it failed (${era.era})`, async () => {
     const data = { spec: '001', item: 'T1', ticked: true, check: { kind: 'command', command: 'true' }, exit_code: 0 };
     const answer = JSON.stringify({ schema: 'jsdd.done/1', ok: false, exit: 7, data, warnings: [], errors: [{ message: 'no remote' }] });
