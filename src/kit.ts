@@ -113,7 +113,7 @@ export interface KitJson {
 export type KitAnswer = { ok: true; answer: KitJson } | { ok: false; message: string };
 
 /** Variables that would make the kit or git work on another project than the folder it runs in. */
-const REDIRECTING = new Set(['SDD_ROOT', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR']);
+const REDIRECTING = new Set(['SDD_ROOT', 'SDD_REQUIREMENTS', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_CEILING_DIRECTORIES']);
 
 function kitEnv(sessionId: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};

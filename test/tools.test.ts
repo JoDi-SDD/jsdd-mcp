@@ -3,7 +3,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { McpServer } from '@modelcontextprotocol/server';
@@ -60,9 +60,17 @@ for (const era of eras) {
     await reportsOn({ cwd: first, env: { JSDD_MCP_PROJECT: second } }, second);
     await reportsOn({ cwd: nested }, second);
     await reportsOn({ cwd: first, env: { JSDD_MCP_PROJECT: nested } }, second);
-    const decoys = { SDD_ROOT: first, GIT_DIR: join(first, '.git'), GIT_WORK_TREE: first };
+    const decoys = {
+      SDD_ROOT: first,
+      SDD_REQUIREMENTS: join(first, 'docs', 'requirements.md'),
+      GIT_DIR: join(first, '.git'),
+      GIT_WORK_TREE: first,
+      GIT_COMMON_DIR: join(first, '.git'),
+    };
     await reportsOn({ cwd: second, env: decoys }, second);
     await reportsOn({ cwd: first, env: { ...decoys, JSDD_MCP_PROJECT: second } }, second);
+    // Would keep git from looking above `nested`, and so make it the project.
+    await reportsOn({ cwd: nested, env: { GIT_CEILING_DIRECTORIES: realpathSync(second) } }, second);
   });
 
   test(`without a kit project, the server starts and both tools name the folder and the problem (${era.era})`, async () => {

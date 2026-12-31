@@ -126,3 +126,6 @@ An agent calls a tool in a folder that has no `specs/`.
 - 2026-12-31 Clarified while planning (found by sdd-reviewer): R7 and AC-8 say the project is the one the kit finds from the folder, so a subfolder of a git repository gives the repository's project; R3 and AC-4 cover the text of blocked specs and keep text a person wrote.
 - 2026-12-31 Planned: plan.md and tasks.md (6 tasks); reviewed by sdd-reviewer, findings applied.
 - 2026-12-31 Implementing (plan approved by JoDi27, by running /jsdd:implement).
+- 2026-12-31 Verification round 1 found gaps; fixes approved (by JoDi27), see verify-report.md.
+- 2026-12-31 Planned the gap from round 1 as amendment A1 (task T7).
+- 2026-12-31 Implementing amendment A1 (reviewed by sdd-reviewer, findings applied).

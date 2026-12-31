@@ -51,7 +51,7 @@ export async function askKit(ctx: KitContext, args: string[]): Promise<KitAnswer
 ```
 
 - `KitJson` is the kit's whole JSON document: `schema`, `jsdd`, `ok`, `exit`, `data`, `warnings`, `errors`.
-- `runJsddAsync` uses `spawn` with `cwd: project`, stdin ignored, and the server's environment plus `JSDD_SESSION_ID: sessionId`, which overrides any value the server was started with (R2), and minus `SDD_ROOT`, `GIT_DIR`, `GIT_WORK_TREE` and `GIT_COMMON_DIR`, so only the project folder decides (R7, D6). Names are compared without case, for Windows. Output is collected as bytes and decoded once at the end. The default timeout is 30 s, as at startup. When it passes, the adapter kills bash, destroys the pipes, and resolves with `timedOut: true` at once, without waiting for `close`: a child of bash may still hold the pipes.
+- `runJsddAsync` uses `spawn` with `cwd: project`, stdin ignored, and the server's environment plus `JSDD_SESSION_ID: sessionId`, which overrides any value the server was started with (R2), and minus `SDD_ROOT`, `SDD_REQUIREMENTS`, `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR` and `GIT_CEILING_DIRECTORIES`, so only the project folder decides (R7, D6) (changed in A1). Names are compared without case, for Windows. Output is collected as bytes and decoded once at the end. The default timeout is 30 s, as at startup. When it passes, the adapter kills bash, destroys the pipes, and resolves with `timedOut: true` at once, without waiting for `close`: a child of bash may still hold the pipes.
 - `askKit` first checks that `project` is a folder. If not: `the project folder <project> does not exist or is not a folder`. A spawn with a missing `cwd` would otherwise report bash as missing.
 - `readAnswer` gives an answer only when the exit code is 0 and stdout is a JSON object with `ok: true` and an object `data`. Otherwise the message is, in order: `bin/jsdd did not answer within <n> s`; the document's `errors[].message`, joined; `bin/jsdd gave an answer that can't be read` or `bin/jsdd failed (exit <n>)`, with the last 20 lines of stderr, else of stdout.
 - `askKit` ends every failure message with ` (project folder: <project>)` unless it already names the folder, so R8 holds for every error.
@@ -161,3 +161,38 @@ The README gains a "Tools" section: both tools, the filters, the project folder 
 | T1 | `readAnswer` takes the timeout as an optional second argument, and also refuses an answer without a text `schema` or a list of texts as `warnings` | The message states the seconds waited. Both fields are required by the tools' output schema, so an answer without them would fail in the SDK instead of giving the error of R9. |
 
 ## Amendments
+
+### A1 · Verify round 1 (2026-12-31)
+
+Source: verify-report.md round 1, approved by JoDi27, 2026-12-31.
+
+| Gap | Action | Became |
+| --- | --- | --- |
+| G1 | Fix the code (option a): also remove `SDD_REQUIREMENTS` and `GIT_CEILING_DIRECTORIES` before running the kit | T7 |
+
+#### Decisions
+
+| # | Decision | Alternatives | Why |
+| --- | --- | --- | --- |
+| A1-1 | G1: fix the code (a) | narrow R7 and AC-8 (b) | Chosen by JoDi27. The wrong project's data came back with no error. |
+| A1-2 | Add the two names to the list of removed variables | remove every `SDD_*` and `GIT_*` variable | Others are legitimate: `SDD_CLAIMS` and `GIT_SSH_COMMAND` decide how remote claims are reached, and `SDD_DOCS_DIR` only names a folder inside the project (the kit refuses an absolute path or `..`). |
+
+What was tried on 2026-12-31, with kit v0.13.5, from a subfolder with its own `specs/`: of `GIT_CONFIG_COUNT`, `GIT_CONFIG_PARAMETERS` and `GIT_CONFIG_GLOBAL` (each setting `core.worktree`), `GIT_COMMON_DIR`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`, `GIT_PREFIX`, `CDPATH`, `PWD` and `GIT_CEILING_DIRECTORIES`, only the last one changed the project. Of the kit's own variables, only `SDD_ROOT` and `SDD_REQUIREMENTS` can name something outside it.
+
+#### Constitution check
+
+| Article | How the amendment complies |
+| --- | --- |
+| P1 One rule source | The kit still finds the project and reads the requirements itself. |
+| 2 Tests prove ACs | T7 extends AC-8's test, which must fail before the fix. |
+
+#### Test strategy
+
+| Acceptance criterion | Verified by |
+| --- | --- |
+| AC-8 | `test/tools.test.ts`: all six variables as decoys, and a start in the subfolder with `GIT_CEILING_DIRECTORIES` set to the repository's root; `test/kit.test.ts`: none of the six reaches the kit |
+
+#### Risks
+
+- **`SDD_REQUIREMENTS` for a file inside the project** no longer has an effect here, though the kit's message for a missing requirements file suggests it. The README says so, and names `docs_dir` in `specs/jsdd.yml` instead.
+- **A project without its own git repository, inside another one** (such as a home folder under git): `GIT_CEILING_DIRECTORIES` can make the kit in a terminal pick the inner project, while the server always works on the outer one, as R7 says. The way out is `git init` in the project.

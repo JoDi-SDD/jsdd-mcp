@@ -66,6 +66,8 @@ The server works on the project in the folder your MCP client starts it in. If y
 
 Inside a git repository, the project is always the one at the repository's root, also when you name a subfolder. If the folder doesn't exist or has no `specs/`, the server still starts, and each tool returns an error that names the folder.
 
+Variables in the server's environment that would point the kit or git at another project, such as `SDD_ROOT`, `SDD_REQUIREMENTS` or `GIT_DIR`, are ignored. If your project keeps its docs outside `docs/`, set `docs_dir` in `specs/jsdd.yml`.
+
 ## Startup check
 
 Before it answers anything, the server checks the kit bundled in its own package and runs its `bin/jsdd version --json`. Then it loads the bundled skills. It never uses another copy of the kit. If either step fails, the server exits with code 1 and writes a message to stderr, which your MCP client shows in its server log:

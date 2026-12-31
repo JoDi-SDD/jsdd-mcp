@@ -201,13 +201,16 @@ function context(body: string, more: Partial<KitContext> = {}): KitContext {
 }
 
 test('runJsddAsync: runs in the project folder with the arguments and the server\'s session, and no redirecting variable', async () => {
-  const decoys = { JSDD_SESSION_ID: 'inherited', SDD_ROOT: '/decoy', GIT_DIR: '/decoy', GIT_WORK_TREE: '/decoy', GIT_COMMON_DIR: '/decoy' };
+  const decoys = {
+    JSDD_SESSION_ID: 'inherited', SDD_ROOT: '/decoy', SDD_REQUIREMENTS: '/decoy',
+    GIT_DIR: '/decoy', GIT_WORK_TREE: '/decoy', GIT_COMMON_DIR: '/decoy', GIT_CEILING_DIRECTORIES: '/decoy',
+  };
   const before = { ...process.env };
-  const ctx = context('touch here; printf "%s|" "$@" "$JSDD_SESSION_ID" "$SDD_ROOT" "$GIT_DIR" "$GIT_WORK_TREE" "$GIT_COMMON_DIR"; echo err >&2; exit 4');
+  const ctx = context('touch here; printf "%s|" "$@" "$JSDD_SESSION_ID" "$SDD_ROOT" "$SDD_REQUIREMENTS" "$GIT_DIR" "$GIT_WORK_TREE" "$GIT_COMMON_DIR" "$GIT_CEILING_DIRECTORIES"; echo err >&2; exit 4');
   try {
     Object.assign(process.env, decoys);
     const r = await runJsddAsync(ctx, ['status', '--json']);
-    assert.deepEqual({ ...r, stderr: r.stderr.trim() }, { status: 4, stdout: 'status|--json|server-session|||||', stderr: 'err', timedOut: false });
+    assert.deepEqual({ ...r, stderr: r.stderr.trim() }, { status: 4, stdout: 'status|--json|server-session|||||||', stderr: 'err', timedOut: false });
   } finally {
     for (const k of Object.keys(decoys)) {
       if (before[k] === undefined) delete process.env[k];

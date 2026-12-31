@@ -20,7 +20,7 @@ for (const cmd of ['npm ci', 'npm run build', 'npm test']) {
 // Spec 006: the README explains the skills startup message, and describes the server as it is.
 if (!readme.includes("a bundled skill can't be served")) problems.push("README.md does not explain the startup message `a bundled skill can't be served`");
 // Spec 007: the README documents the tools and how to name the project folder.
-for (const name of ['get_status', 'get_coverage', 'JSDD_MCP_PROJECT']) {
+for (const name of ['get_status', 'get_coverage', 'JSDD_MCP_PROJECT', 'SDD_REQUIREMENTS']) {
   if (!readme.includes(`\`${name}\``)) problems.push(`README.md does not document \`${name}\``);
 }
 for (const outdated of ['it has no tools yet', 'an empty server builds and runs', 'writes one line to stderr']) {

@@ -31,7 +31,7 @@ export interface KitDocument {
 /** The environment without the variables that change which project or session the kit uses. */
 function plainEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
-  for (const k of ['SDD_ROOT', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'JSDD_MCP_PROJECT']) delete env[k];
+  for (const k of ['SDD_ROOT', 'SDD_REQUIREMENTS', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_CEILING_DIRECTORIES', 'JSDD_MCP_PROJECT']) delete env[k];
   return env;
 }
 
