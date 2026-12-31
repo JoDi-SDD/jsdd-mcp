@@ -21,3 +21,5 @@
 - Skills (spec 006, verify round 1): the server also refuses to start when a bundled skill folder has no `SKILL.md`, or when there are no skills at all. Before, it started without them.
 - Spec 006 closed: FR-SKL-01 to 03 and NFR-SEC-01 done, recorded in `docs/capabilities/skl.md` and `docs/capabilities/nfr-sec.md`.
 - Kit pinned at v0.13.5, up from v0.12.2. The bundled `bin/jsdd` now checks spec frontmatter: `status --json` says whether each spec is valid, `next --json` lists invalid ones, and claiming an invalid spec is refused. Specs 001 to 003 have their `refs` on one line, as that check requires.
+- Spec 007 Status and coverage tools drafted (FR-STAT-01 to 03). FR-STAT-03 is new: the server works on the project in the folder it is started in, or in the one its launch configuration names.
+- Spec 007 planned (6 tasks). DEC-20: the `JSDD_MCP_PROJECT` environment variable names the project folder.

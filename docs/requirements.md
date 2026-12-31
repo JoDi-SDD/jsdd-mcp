@@ -27,6 +27,7 @@
 |---|---|---|---|
 | FR-STAT-01 | `get_status` returns the project's spec board as `bin/jsdd` reports it. | docs/legacy/brief.md §6, §9 | M |
 | FR-STAT-02 | `get_coverage` returns requirement coverage as `bin/jsdd coverage` computes it. | docs/legacy/brief.md §6, A6 | M |
+| FR-STAT-03 | The server works on the project in the folder it is started in, or in the folder its launch configuration names, as the kit finds it from there (inside a git repository, the one at its root). | specs/007-status-and-coverage-tools | M |
 
 ### 1.4 Claims and ticking
 

@@ -64,6 +64,6 @@ Milestone 1 client checks (specs/003-client-support, DEC-16):
   - Inspector CI gate on both protocol eras (`legacy` and `modern`): `tools/list --strict` against the skeleton server; and a 2025-11-25 client still gets elicitation through the SDK shim (Inspector in `legacy` era, on a fixture server) (specs/003-client-support, DEC-16).
 - [x] Skills served from the bundled kit (kit requests #51–#53, delivered in the pinned kit). · FR-SKL, NFR-SEC-01 · [006](specs/006-skills-served-from-the-bundled-kit/spec.md)
   - Adds `skills/list --verify --require-digests` on both eras to the Inspector gate from spec 005.
-- [ ] Status and coverage tools. · FR-STAT
+- [ ] Status and coverage tools. · FR-STAT · [007](specs/007-status-and-coverage-tools/spec.md)
 - [ ] Atomic claims and enforced ticking. · FR-WORK-01, FR-WORK-02, FR-WORK-03, NFR-STATE-01
 - [ ] Milestone 1 client checks: the three checks listed above, once the status, claim and tick tools exist.
