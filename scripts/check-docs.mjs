@@ -23,7 +23,11 @@ if (!readme.includes("a bundled skill can't be served")) problems.push("README.m
 for (const name of ['get_status', 'get_coverage', 'JSDD_MCP_PROJECT', 'SDD_REQUIREMENTS']) {
   if (!readme.includes(`\`${name}\``)) problems.push(`README.md does not document \`${name}\``);
 }
-for (const outdated of ['it has no tools yet', 'an empty server builds and runs', 'writes one line to stderr']) {
+// Spec 008: and the tools that change claims and tick tasks, with the time limit for checks.
+for (const name of ['claim_task', 'tick_task', 'release_claim', 'JSDD_MCP_CHECK_TIMEOUT_SECONDS']) {
+  if (!readme.includes(`\`${name}\``)) problems.push(`README.md does not document \`${name}\``);
+}
+for (const outdated of ["it can't claim or tick work yet", 'Both tools only read', 'it has no tools yet', 'an empty server builds and runs', 'writes one line to stderr']) {
   if (readme.includes(outdated)) problems.push(`README.md still says "${outdated}"`);
 }
 if (problems.length) {

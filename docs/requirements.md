@@ -37,8 +37,9 @@
 | FR-WORK-02 | Claims made through the server and claims made with `bin/jsdd` directly are visible to each other. | docs/legacy/brief.md FR-5 | M |
 | FR-WORK-03 | `tick_task` succeeds only when the task's check passes, and otherwise returns the failing check's output. | docs/legacy/brief.md FR-3 | M |
 | FR-WORK-04 | Each claim is a lease with an owner and a heartbeat; the owner's tool calls refresh it, and it becomes stale after its TTL. | docs/legacy/brief.md §7 | S |
-| FR-WORK-05 | `release_claim` releases the caller's own claim; taking over another session's stale claim asks the user through Elicitation first, and is refused with a message that a person is needed when the client can't elicit (DEC-17). | docs/legacy/brief.md §7 | S |
+| FR-WORK-05 | Taking over another session's stale claim through `release_claim` asks the user through Elicitation first, and is refused with a message that a person is needed when the client can't elicit (DEC-17). | docs/legacy/brief.md §7 | S |
 | FR-WORK-06 | When stdin closes, the server releases its own claims on a best-effort basis. | docs/legacy/brief.md §7 | C |
+| FR-WORK-07 | `release_claim` releases a task claim the caller's own session holds, and never another session's. | docs/legacy/brief.md §7 | S |
 
 ### 1.5 Resources
 

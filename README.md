@@ -2,7 +2,7 @@
 
 An MCP server for [JoDi-SDD](https://github.com/JoDi-SDD/JoDi-SDD), the spec-driven development kit. It delivers the kit to any MCP client: the kit's skills served over the Skills extension, and its rules enforced in tools, so the model changes spec state only through checks the server runs.
 
-> **Not usable yet.** This repository is being set up. What it will do is in [docs/intent.md](docs/intent.md) and [PLAN.md](PLAN.md); the server builds, runs, serves the kit's skills, and reports a project's status and coverage, but it can't claim or tick work yet and nothing is released.
+> **Not usable yet.** This repository is being set up. What it will do is in [docs/intent.md](docs/intent.md) and [PLAN.md](PLAN.md); the server builds, runs, serves the kit's skills, reports a project's status and coverage, and claims, ticks and releases tasks, but nothing is released yet.
 
 ## How it relates to the kit
 
@@ -36,13 +36,15 @@ The kit release the server bundles is set in `kit-pin.json` (version, tarball UR
 
 - `npm run check:package`: pack, install, run the bundled `bin/jsdd`, and start the installed server next to a decoy kit.
 - `npm run check:kit`: the kit bundle matches the pin, and no other file states a kit version.
-- `npm run gate:inspector`: MCP Inspector's `tools/list --strict` and its skill verifier (`skills/list --verify --require-digests`) and a `tools/call` of each tool against the server on both protocol eras.
+- `npm run gate:inspector`: MCP Inspector's `tools/list --strict` and its skill verifier (`skills/list --verify --require-digests`) and a `tools/call` of each read-only tool against the server on both protocol eras. Then one session per era claims, ticks and releases tasks in a temporary project, driven by `mcpdo`.
 - `npm run check:elicitation`: a form elicitation round trip on a 2025-11-25 connection, driven by MCP Inspector's `mcpdo`.
-- `npm run test:inspector`: proves the two Inspector checks fail when they should.
+- `npm run test:inspector`: proves the Inspector checks fail when they should.
 
 ## Tools
 
-Both tools only read: they run the bundled `bin/jsdd` in your project and return its JSON answer, as structured data and as text.
+Each tool runs the bundled `bin/jsdd` in your project and returns its JSON answer, as structured data and as text.
+
+### Read the project
 
 | Tool | Returns | Arguments |
 | --- | --- | --- |
@@ -52,6 +54,21 @@ Both tools only read: they run the bundled `bin/jsdd` in your project and return
 `phase` and `requirements` add up: a requirement that matches either is included. `priority` and `without_spec` then narrow the list, but not the totals.
 
 Where the kit suggests a next step as a slash command, `get_status` leaves that text out. The step's `action` names the skill and the spec instead.
+
+### Work on tasks
+
+| Tool | Does | Arguments |
+| --- | --- | --- |
+| `claim_task` | Claims a task for this session, so that no other session works on it. | `spec`, and `task`. Without `task`, it claims the next one that can start. |
+| `tick_task` | Runs the task's own check command in your project, and ticks the task only if it passes. | `spec`, `task` |
+| `release_claim` | Gives up a task that this session claimed. | `spec`, `task` |
+
+The kit decides, and a refusal is a tool error with its reason: who holds the task and since when, or what it waits on. When a check fails, the error has its exit code and the end of its output, and the task stays claimed.
+
+- **Nothing ticks a task without a passing check.** A task with a manual check needs a person, who ticks it in a terminal with `jsdd done <ID> <Tn> --manual "<who checked what>"`. The agent is told that a person is needed, but not the command.
+- **Claims belong to one server process.** Everything your client runs through it shares them. `claim_task` answers `already_yours` for a task the session already holds. After a restart, the new server can't use the old one's claims: when you are sure that session is gone, free them with `jsdd release <ID> <Tn> --force`.
+- **Checks have a time limit** of 10 minutes. To change it, set `JSDD_MCP_CHECK_TIMEOUT_SECONDS` in the server's launch configuration. A check that takes longer is stopped, with everything it started.
+- **Your client may have a shorter limit for tool calls,** often a minute. When it gives up, the check is stopped too, so raise that limit if your checks take longer.
 
 ### Project folder
 

@@ -65,5 +65,5 @@ Milestone 1 client checks (specs/003-client-support, DEC-16):
 - [x] Skills served from the bundled kit (kit requests #51–#53, delivered in the pinned kit). · FR-SKL, NFR-SEC-01 · [006](specs/006-skills-served-from-the-bundled-kit/spec.md)
   - Adds `skills/list --verify --require-digests` on both eras to the Inspector gate from spec 005.
 - [x] Status and coverage tools. · FR-STAT · [007](specs/007-status-and-coverage-tools/spec.md)
-- [ ] Atomic claims and enforced ticking. · FR-WORK-01, FR-WORK-02, FR-WORK-03, NFR-STATE-01
+- [ ] Atomic claims and enforced ticking. · FR-WORK-01, FR-WORK-02, FR-WORK-03, FR-WORK-07, NFR-STATE-01 · [008](specs/008-atomic-claims-and-enforced-ticking/spec.md)
 - [ ] Milestone 1 client checks: the three checks listed above, once the status, claim and tick tools exist.

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { checkKit, kitRoot, type KitContext } from './kit.ts';
-import { projectFolder } from './project.ts';
+import { checkLimit, projectFolder } from './project.ts';
 import { loadBundledSkills } from './skills.ts';
 import { registerTools } from './tools.ts';
 
@@ -29,6 +29,7 @@ if (!kit.ok || !skills?.ok) {
     kit: kitRoot(),
     project: projectFolder(process.env, process.cwd()),
     sessionId: randomUUID(), // this server's own claims owner (DEC-10)
+    checkLimit: checkLimit(process.env),
   };
   // serveStdio answers both protocol eras: 2025-era initialize and 2026-07-28 server/discover.
   serveStdio(() => {

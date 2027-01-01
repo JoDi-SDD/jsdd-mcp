@@ -1,12 +1,14 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  askKit, evaluateKit, findBash, jsddScript, missingBundleItems, pinnedVersion, readAnswer, runJsddAsync,
+  askKit, evaluateKit, findBash, groupPid, jsddScript, missingBundleItems, pinnedVersion, readAnswer, runJsddAsync,
   type JsddRun, type KitAnswer, type KitContext,
 } from '../src/kit.ts';
+import { EventEmitter } from 'node:events';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { cleanup, tempDir, writeScript } from './helpers/package-copy.ts';
 
 after(cleanup);
@@ -254,4 +256,142 @@ test('askKit: a failure names the project folder once', async () => {
   } finally {
     delete process.env.JSDD_TEST_FOLDER;
   }
+});
+
+test('readAnswer: a refusal keeps the kit\'s data, when it gave any', () => {
+  const refused = { ...document, ok: false, exit: 6, data: { outcome: 'held_by_other' }, errors: [{ message: 'taken' }] };
+  assert.deepEqual(ask({ status: 6, stdout: JSON.stringify(refused) }), { ok: false, message: 'taken', answer: refused });
+  assert.deepEqual(ask({ status: 1, stdout: JSON.stringify({ ...refused, data: null }) }), { ok: false, message: 'taken' });
+});
+
+test('askKit: a refusal with data does not name the project folder', async () => {
+  const refused = JSON.stringify({ ...document, ok: false, exit: 1, errors: [{ message: 'taken' }] });
+  assert.equal(failure(await askKit(context(`echo '${refused}'; exit 1`), [], { kind: 'change' })), 'taken');
+});
+
+test('askKit: a change that takes too long is left to finish, and the message says so', async () => {
+  // DEC-21. `cd /` keeps the leftover command out of the temp folders.
+  const marker = join(tempDir('jsdd-marker-'), 'finished');
+  const ctx = context(`cd /\nsleep 1.5\necho late\n: > "${marker.replace(/\\/g, '/')}"`, { timeoutMs: 300 });
+  const start = performance.now();
+  assert.match(
+    failure(await askKit(ctx, [], { kind: 'change' })),
+    /^bin\/jsdd did not answer within 0\.3 s; it may still finish, so check the project status before trying again/,
+  );
+  assert.ok(performance.now() - start < 1400, 'did not wait for it');
+  assert.ok(!existsSync(marker));
+  for (let i = 0; i < 50 && !existsSync(marker); i++) await sleep(100);
+  assert.ok(existsSync(marker), 'the command finished on its own');
+});
+
+test('readAnswer: a change shows no way around a rule, also without data; a read is passed on as it is', () => {
+  const stdout = JSON.stringify({ ...document, ok: false, exit: 1, data: null, errors: [{ message: 'taken; use --force if it is gone' }] });
+  assert.equal(failure(readAnswer(run({ status: 1, stdout }), 1000, 'change')), 'taken');
+  assert.equal(failure(readAnswer(run({ status: 1, stdout }), 1000)), 'taken; use --force if it is gone');
+  const ok = JSON.stringify({ ...document, warnings: ['all ticked; next: /jsdd:verify 001'] });
+  assert.deepEqual(readAnswer(run({ stdout: ok }), 1000, 'change'), { ok: true, answer: { ...document, warnings: ['all ticked'] } });
+});
+
+/** A fake kit that starts two Node.js programs, each of which writes its pid and would run for 20 s. */
+function busyContext(): { ctx: KitContext; pids: () => Promise<number[]> } {
+  const dir = tempDir('jsdd-busy-');
+  const script = join(dir, 'busy.mjs');
+  writeFileSync(script, "import { writeFileSync } from 'node:fs';\nwriteFileSync(process.argv[2], String(process.pid));\nsetTimeout(() => {}, 20_000);\n");
+  const slash = (p: string) => p.replace(/\\/g, '/');
+  const start = (name: string) => `"${slash(process.execPath)}" "${slash(script)}" "${slash(join(dir, name))}"`;
+  const ctx = context(`cd /\n${start('a')} &\n${start('b')}\necho not reached`);
+  return {
+    ctx,
+    pids: async () => {
+      const files = ['a', 'b'].map((n) => join(dir, n));
+      for (let i = 0; i < 100 && !files.every((f) => existsSync(f) && readFileSync(f, 'utf8')); i++) await sleep(50);
+      return files.map((f) => Number(readFileSync(f, 'utf8')));
+    },
+  };
+}
+
+function isRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+test('askKit: a check over its limit is stopped with everything it started, and the message names the setting', async () => {
+  const { ctx, pids } = busyContext();
+  const answer = askKit(ctx, [], { kind: 'check', timeoutMs: 3000 });
+  const started = await pids();
+  assert.deepEqual(started.map(isRunning), [true, true]);
+  assert.match(failure(await answer), /^tick_task was not finished after 3 s and was stopped, with everything it started\. The task stays claimed and unticked, unless the check had just passed: then the next tick_task says it is ticked\. JSDD_MCP_CHECK_TIMEOUT_SECONDS /);
+  assert.deepEqual(started.map(isRunning), [false, false]);
+});
+
+test('askKit: a cancelled check is stopped with everything it started; one cancelled before it starts never runs', async () => {
+  const { ctx, pids } = busyContext();
+  const cancel = new AbortController();
+  const answer = askKit(ctx, [], { kind: 'check', signal: cancel.signal });
+  const started = await pids();
+  cancel.abort();
+  assert.match(failure(await answer), /^the call was cancelled and stopped, with everything it started\. The task stays claimed and unticked, unless the check had just passed/);
+  assert.deepEqual(started.map(isRunning), [false, false]);
+
+  const ran = context('touch ran');
+  assert.match(failure(await askKit(ran, [], { kind: 'check', signal: cancel.signal })), /^the call was cancelled/);
+  assert.ok(!existsSync(join(ran.project, 'ran')));
+});
+
+test('runJsddAsync: a check that ends in time gives its own output, exit code and nothing else', async () => {
+  const r = await runJsddAsync(context('echo out; echo err >&2; exit 3'), [], { kind: 'check' });
+  assert.deepEqual({ ...r, stdout: r.stdout.trim(), stderr: r.stderr.trim() }, { status: 3, stdout: 'out', stderr: 'err', timedOut: false });
+});
+
+/** A child whose stderr is written by the test. groupPid needs nothing else of it. */
+function fakeChild() {
+  const child = Object.assign(new EventEmitter(), { stderr: new EventEmitter() });
+  let text = '';
+  return {
+    child,
+    text: () => text,
+    write: (part: string) => {
+      text += part;
+      child.stderr.emit('data', part);
+    },
+  };
+}
+
+test('groupPid: a pid that is already there, that comes late, and that comes in two pieces', async () => {
+  const early = fakeChild();
+  early.write('123\r\nmore');
+  assert.equal(await groupPid(early.child, early.text, 1000), '123');
+
+  const late = fakeChild();
+  const pid = groupPid(late.child, late.text, 1000);
+  setTimeout(() => late.write('12'), 20);
+  setTimeout(() => late.write('34\n'), 60);
+  assert.equal(await pid, '1234', 'not the first piece alone');
+});
+
+test('groupPid: tells a child that closed without a pid from one that says nothing', async () => {
+  const closed = fakeChild();
+  setTimeout(() => closed.child.emit('close'), 20);
+  assert.equal(await groupPid(closed.child, closed.text, 1000), 'closed');
+  const silent = fakeChild();
+  assert.equal(await groupPid(silent.child, silent.text, 50), 'silent');
+});
+
+test('askKit: a check cancelled right after the call never finishes', async () => {
+  const dir = tempDir('jsdd-early-');
+  const slash = (p: string) => p.replace(/\\/g, '/');
+  const script = join(dir, 'late.mjs');
+  const marker = join(dir, 'finished');
+  writeFileSync(script, "import { writeFileSync } from 'node:fs';\nsetTimeout(() => writeFileSync(process.argv[2], ''), 3000);\n");
+  const ctx = context(`cd /\n"${slash(process.execPath)}" "${slash(script)}" "${slash(marker)}"\necho done`);
+  const cancel = new AbortController();
+  const answer = askKit(ctx, [], { kind: 'check', signal: cancel.signal });
+  cancel.abort();
+  assert.match(failure(await answer), /^the call was cancelled/);
+  await sleep(6000);
+  assert.ok(!existsSync(marker));
 });

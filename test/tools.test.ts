@@ -1,9 +1,9 @@
-// What get_status and get_coverage share: the project they work on, errors, read-only use, and the
-// text form of an answer (FR-STAT-01 to 03; AC-8 to AC-12).
+// What the tools share: the project they work on, bad arguments, errors, how they are declared, and
+// the text form of an answer (spec 007 AC-8 to AC-12; spec 008 AC-16 to AC-18).
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { McpServer } from '@modelcontextprotocol/server';
@@ -12,13 +12,15 @@ import { projectFolder } from '../src/project.ts';
 import { registerTools } from '../src/tools.ts';
 import { cleanup, tempDir, writeScript } from './helpers/package-copy.ts';
 import {
-  callError, callOk, emptyRepo, eras, kitAnswer, makeProject, packageWithFakeKit, withServer, writeSpec,
+  callError, callOk, callRefused, emptyRepo, eras, kitAnswer, makeProject, packageWithFakeKit, withServer, workProject, writeSpec,
   type ServerOptions,
 } from './helpers/project.ts';
 
 after(cleanup);
 
 const TOOLS = ['get_status', 'get_coverage'] as const;
+const WORK_TOOLS = ['claim_task', 'tick_task', 'release_claim'] as const;
+const T1 = { spec: '001', task: 'T1' };
 
 /** A project unlike makeProject()'s: one spec and one requirement of its own. */
 function otherProject(prefix: string): string {
@@ -103,9 +105,10 @@ for (const era of eras) {
       ['echo nonsense', /can't be read:\nnonsense/],
     ] as const) {
       await withServer(era, { cwd: project, root: packageWithFakeKit(body) }, async (client) => {
+        const count = (await client.listTools()).tools.length;
         for (const tool of TOOLS) {
           assert.match(await callError(client, tool), expected);
-          assert.equal((await client.listTools()).tools.length, TOOLS.length, 'a following request is answered');
+          assert.equal((await client.listTools()).tools.length, count, 'a following request is answered');
         }
       });
     }
@@ -117,8 +120,8 @@ for (const era of eras) {
     const before = hashes(project);
     await withServer(era, { cwd: project }, async (client) => {
       // AC-11
-      const { tools } = await client.listTools();
-      assert.deepEqual(tools.map((t) => t.name).sort(), [...TOOLS].sort());
+      const tools = (await client.listTools()).tools.filter((t) => (TOOLS as readonly string[]).includes(t.name));
+      assert.equal(tools.length, TOOLS.length);
       for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, `${t.name} is read-only`);
       // AC-12
       for (const name of TOOLS) {
@@ -145,33 +148,120 @@ function hashes(dir: string): Record<string, string> {
   );
 }
 
-test('a kit that never answers gives a timeout error, and the server goes on', async () => {
-  // AC-10. In memory, so the timeout can be short. `cd /` keeps the leftover sleep out of the
-  // temp folders, which Windows could not delete otherwise.
+/** A client of the tools in memory, on a kit that never answers, so that the time limits can be short. */
+async function silentKit(): Promise<{ client: Client; project: string }> {
   const kit = tempDir('jsdd-kit-');
   mkdirSync(join(kit, 'bin'));
+  // `cd /` keeps the leftover sleep out of the temp folders, which Windows could not delete otherwise.
   writeScript(join(kit, 'bin', 'jsdd'), 'cd /\nsleep 5');
   const bash = findBash(process.env, process.platform);
   assert.ok(bash, 'bash found');
   const project = emptyRepo();
   const server = new McpServer({ name: 'test', version: '0.0.0' });
-  registerTools(server, { bash, kit, project, sessionId: 'test', timeoutMs: 500 });
+  registerTools(server, { bash, kit, project, sessionId: 'test', timeoutMs: 500, checkLimit: { ok: true, ms: 500 } });
   const client = new Client({ name: 'test', version: '0.0.0' });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+  return { client, project };
+}
+
+test('a kit that never answers gives a timeout error, and the server goes on', async () => {
+  // AC-10
+  const { client, project } = await silentKit();
   try {
+    const count = (await client.listTools()).tools.length;
     for (const tool of TOOLS) {
       const slow = callError(client, tool);
       let answered = false;
       void slow.then(() => (answered = true));
-      assert.equal((await client.listTools()).tools.length, TOOLS.length);
+      assert.equal((await client.listTools()).tools.length, count);
       assert.equal(answered, false, 'another request is answered while the kit runs');
       const message = await slow;
       assert.match(message, /did not answer within 0\.5 s/);
       assert.ok(message.includes(project), message);
-      assert.equal((await client.listTools()).tools.length, TOOLS.length, 'a following request is answered');
+      assert.equal((await client.listTools()).tools.length, count, 'a following request is answered');
     }
   } finally {
     await client.close();
   }
 });
+
+test('the three work tools: a kit that never answers gives an error, and the server goes on', async () => {
+  // spec 008 AC-17
+  const { client } = await silentKit();
+  try {
+    for (const [tool, expected] of [
+      ['claim_task', /did not answer within 0\.5 s; it may still finish, so check the project status/],
+      ['release_claim', /did not answer within 0\.5 s; it may still finish, so check the project status/],
+      ['tick_task', /tick_task was not finished after 0\.5 s and was stopped/],
+    ] as const) {
+      assert.match((await callRefused(client, tool, T1)).message, expected);
+      assert.ok((await client.listTools()).tools.length > 0, 'a following request is answered');
+    }
+  } finally {
+    await client.close();
+  }
+});
+
+for (const era of eras) {
+  test(`the three work tools refuse a spec or task the kit can't read, without running it (${era.era})`, async () => {
+    // spec 008 AC-16
+    const project = emptyRepo();
+    await withServer(era, { cwd: project, root: packageWithFakeKit('touch ran') }, async (client) => {
+      for (const tool of WORK_TOOLS) {
+        for (const [args, argument] of [
+          [{ spec: '--force', task: 'T1' }, 'spec'],
+          [{ spec: 'abc', task: 'T1' }, 'spec'],
+          [{ spec: '001', task: 'next; ls' }, 'task'],
+          [{ spec: '001', task: '--force' }, 'task'],
+        ] as const) {
+          assert.ok((await callError(client, tool, args)).includes(`data/${argument} `), `${tool} names ${argument}`);
+        }
+      }
+    });
+    assert.ok(!existsSync(join(project, 'ran')), 'bin/jsdd was not run');
+  });
+
+  test(`the three work tools report a missing project and an unreadable answer (${era.era})`, async () => {
+    // spec 008 AC-17
+    const empty = emptyRepo();
+    const missing = join(empty, 'missing');
+    for (const [options, problem] of [
+      [{ cwd: empty }, /no specs\/ folder/],
+      [{ cwd: empty, env: { JSDD_MCP_PROJECT: missing } }, /does not exist/],
+      [{ cwd: empty, root: packageWithFakeKit('echo nonsense') }, /can't be read:\nnonsense/],
+    ] as const) {
+      await withServer(era, options, async (client) => {
+        for (const tool of WORK_TOOLS) {
+          assert.match((await callRefused(client, tool, T1)).message, problem);
+          assert.ok((await client.listTools()).tools.length > 0, 'a following request is answered');
+        }
+      });
+    }
+  });
+
+  test(`the three work tools are declared as changing the project, and repeat their answer as text (${era.era})`, async () => {
+    // spec 008 AC-18
+    const project = workProject([{ check: 'node --version', parallel: true }, { check: 'node --version', parallel: true }]);
+    await withServer(era, { cwd: project }, async (client) => {
+      const { tools } = await client.listTools();
+      for (const name of WORK_TOOLS) assert.equal(tools.find((t) => t.name === name)?.annotations?.readOnlyHint, false, name);
+      const tick = tools.find((t) => t.name === 'tick_task');
+      assert.match(tick?.description ?? '', /runs the task's own check command/);
+      assert.equal(tick?.annotations?.destructiveHint, true);
+
+      for (const [name, args] of [
+        ['claim_task', T1],
+        ['tick_task', T1],
+        ['claim_task', { spec: '001' }],
+        ['release_claim', { spec: '001', task: 'T2' }],
+      ] as const) {
+        const r = await client.callTool({ name, arguments: args });
+        assert.ok(!r.isError, JSON.stringify(r));
+        const content = r.content as Array<{ type: string; text: string }>;
+        assert.equal(content.length, 1);
+        assert.deepEqual(JSON.parse(content[0].text), r.structuredContent);
+      }
+    });
+  });
+}
